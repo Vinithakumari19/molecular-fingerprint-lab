@@ -227,6 +227,7 @@ node_modules/
 frontend/dist/
 frontend/.vite/
 npm-debug.log*
+*.tsbuildinfo
 
 # Temporary simulation files and large trajectory outputs
 *.dcd
