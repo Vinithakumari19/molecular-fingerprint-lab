@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0.0",
+  "project": "Molecular Fingerprint Lab — Phase 3 Benchmark",
+  "environment": {
+    "recommended_platform": "Google Colab (Linux x86_64) via condacolab + mamba",
+    "pinned_packages": {
+      "python": ">=3.10,<3.13",
+      "openmm": ">=8.1,<8.3",
+      "openff-toolkit": ">=0.15,<0.17",
+      "openff-interchange": ">=0.3.20,<0.5",
+      "openff-forcefields": ">=2.1.0,<2.2.0",
+      "ambertools": ">=23.6",
+      "mdtraj": ">=1.9.9",
+      "rdkit": ">=2023.9",
+      "numpy": ">=1.26,<3.0",
+      "pandas": ">=2.1"
+    }
+  },
+  "scientific_parameters": {
+    "force_field": "openff-2.1.0.offxml",
+    "force_field_name": "OpenFF Sage 2.1.0",
+    "water_model": "tip3p",
+    "modeller_water_xml": "amber14/tip3p.xml",
+    "partial_charge_method": "am1bcc",
+    "temperature_k": 298.15,
+    "pressure_bar": 1.0,
+    "periodic_boundary_conditions": true,
+    "electrostatics": "PME",
+    "nonbonded_cutoff_nm": 1.0,
+    "timestep_fs": 2.0,
+    "constraints": "HBonds",
+    "langevin_friction_per_ps": 1.0,
+    "barostat_frequency_steps": 25
+  },
+  "molecules": {
+    "1-propanol": {
+      "name": "1-Propanol",
+      "sdf_path": "simulation/1-propanol.sdf",
+      "expected_formula": "C3H8O",
+      "expected_smiles": "CCCO",
+      "expected_atom_count": 12,
+      "expected_hydrogen_count": 8
+    },
+    "2-propanol": {
+      "name": "2-Propanol",
+      "sdf_path": "simulation/2-propanol.sdf",
+      "expected_formula": "C3H8O",
+      "expected_smiles": "CC(C)O",
+      "expected_atom_count": 12,
+      "expected_hydrogen_count": 8
+    }
+  },
+  "presets": {
+    "smoke_test": {
+      "description": "Short pipeline verification run ONLY. Not scientifically sufficient for research conclusions.",
+      "is_production_scientific_data": false,
+      "box_padding_nm": 1.0,
+      "nvt_steps": 1000,
+      "npt_steps": 1000,
+      "production_steps": 2500,
+      "dcd_report_interval": 250,
+      "state_report_interval": 250,
+      "replicate_seeds": [42]
+    },
+    "research_production": {
+      "description": "Production explicit-solvent MD run with equilibration and independent replicate seeds.",
+      "is_production_scientific_data": true,
+      "box_padding_nm": 1.4,
+      "nvt_steps": 50000,
+      "npt_steps": 125000,
+      "production_steps": 1500000,
+      "dcd_report_interval": 500,
+      "state_report_interval": 500,
+      "replicate_seeds": [101, 202, 303]
+    }
+  },
+  "feature_extraction": {
+    "rdf_r_min_nm": 0.0,
+    "rdf_r_max_nm": 1.0,
+    "rdf_bin_width_nm": 0.005,
+    "first_shell_cutoff_nm": 0.35,
+    "second_shell_cutoff_nm": 0.55,
+    "hbond_donor_acceptor_cutoff_nm": 0.35,
+    "hbond_dha_min_angle_deg": 150.0,
+    "hbond_residence_max_lag_frames": 50
+  }
+}
