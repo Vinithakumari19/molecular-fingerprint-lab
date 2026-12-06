@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0.0",
+  "categories": {
+    "alcohol": {
+      "name": "Alcohols",
+      "description": "Organic compounds containing one or more hydroxyl (-OH) functional groups attached to a saturated carbon atom."
+    },
+    "organic_acid": {
+      "name": "Organic Acids",
+      "description": "Carbon-based acids containing a carboxyl (-COOH) functional group capable of strong hydrogen bonding with water."
+    },
+    "pharmaceutical": {
+      "name": "Pharmaceuticals",
+      "description": "Biologically active drug molecules with diverse polar and hydrophobic functional groups."
+    },
+    "sugar": {
+      "name": "Sugars",
+      "description": "Carbohydrate monosaccharides rich in hydroxyl groups that form extensive hydration networks."
+    },
+    "amino_acid": {
+      "name": "Amino Acids",
+      "description": "Building blocks of proteins containing both amino (-NH2) and carboxyl (-COOH) functional groups."
+    }
+  },
+  "molecules": [
+    {
+      "id": "methanol",
+      "name": "Methanol",
+      "category": "alcohol",
+      "formula": "CH4O",
+      "molecular_weight": 32.04,
+      "smiles": "CO",
+      "pubchem_cid": 887,
+      "description": "The simplest aliphatic alcohol, consisting of a methyl group linked to a hydroxyl group."
+    },
+    {
+      "id": "ethanol",
+      "name": "Ethanol",
+      "category": "alcohol",
+      "formula": "C2H6O",
+      "molecular_weight": 46.07,
+      "smiles": "CCO",
+      "pubchem_cid": 702,
+      "description": "A primary two-carbon alcohol widely used as a polar protic solvent and benchmark amphiphile in water."
+    },
+    {
+      "id": "1-propanol",
+      "name": "1-Propanol",
+      "category": "alcohol",
+      "formula": "C3H8O",
+      "molecular_weight": 60.1,
+      "smiles": "CCCO",
+      "pubchem_cid": 1031,
+      "isomer_group": "C3H8O",
+      "structure_file": "simulation/1-propanol.sdf",
+      "description": "A primary alcohol with its hydroxyl (-OH) group at the terminal carbon of a three-carbon chain; structural isomer of 2-propanol."
+    },
+    {
+      "id": "2-propanol",
+      "name": "2-Propanol",
+      "category": "alcohol",
+      "formula": "C3H8O",
+      "molecular_weight": 60.1,
+      "smiles": "CC(C)O",
+      "pubchem_cid": 3776,
+      "isomer_group": "C3H8O",
+      "structure_file": "simulation/2-propanol.sdf",
+      "description": "A secondary alcohol with its hydroxyl (-OH) group attached to the middle carbon; structural isomer of 1-propanol."
+    },
+    {
+      "id": "formic-acid",
+      "name": "Formic acid",
+      "category": "organic_acid",
+      "formula": "CH2O2",
+      "molecular_weight": 46.03,
+      "smiles": "C(=O)O",
+      "pubchem_cid": 284,
+      "description": "The simplest carboxylic acid, featuring both a carbonyl oxygen and a hydroxyl group on a single carbon."
+    },
+    {
+      "id": "acetic-acid",
+      "name": "Acetic acid",
+      "category": "organic_acid",
+      "formula": "C2H4O2",
+      "molecular_weight": 60.05,
+      "smiles": "CC(=O)O",
+      "pubchem_cid": 176,
+      "description": "A two-carbon monocarboxylic acid pairing a hydrophobic methyl group with a polar carboxyl group."
+    },
+    {
+      "id": "aspirin",
+      "name": "Aspirin",
+      "category": "pharmaceutical",
+      "formula": "C9H8O4",
+      "molecular_weight": 180.16,
+      "smiles": "CC(=O)OC1=CC=CC=C1C(=O)O",
+      "pubchem_cid": 2244,
+      "description": "Acetylsalicylic acid, a widely used analgesic and anti-inflammatory drug containing aromatic, ester, and carboxylic acid groups."
+    },
+    {
+      "id": "caffeine",
+      "name": "Caffeine",
+      "category": "pharmaceutical",
+      "formula": "C8H10N4O2",
+      "molecular_weight": 194.19,
+      "smiles": "CN1C=NC2=C1C(=O)N(C(=O)N2C)C",
+      "pubchem_cid": 2519,
+      "description": "A methylxanthine central nervous system stimulant containing purine ring nitrogens and carbonyl hydrogen-bond acceptors."
+    },
+    {
+      "id": "paracetamol",
+      "name": "Paracetamol",
+      "category": "pharmaceutical",
+      "formula": "C8H9NO2",
+      "molecular_weight": 151.16,
+      "smiles": "CC(=O)NC1=CC=C(C=C1)O",
+      "pubchem_cid": 1983,
+      "description": "Acetaminophen, a common analgesic and antipyretic featuring both phenolic hydroxyl and acetamide functional groups."
+    },
+    {
+      "id": "glucose",
+      "name": "Glucose",
+      "category": "sugar",
+      "formula": "C6H12O6",
+      "molecular_weight": 180.16,
+      "smiles": "C([C@@H]1[C@H]([C@@H]([C@H](C(O1)O)O)O)O)O",
+      "pubchem_cid": 5793,
+      "isomer_group": "C6H12O6",
+      "description": "D-Glucopyranose, an aldohexose monosaccharide with five hydroxyl groups and a six-membered pyranose ring; structural isomer of fructose."
+    },
+    {
+      "id": "fructose",
+      "name": "Fructose",
+      "category": "sugar",
+      "formula": "C6H12O6",
+      "molecular_weight": 180.16,
+      "smiles": "C([C@H]([C@H]([C@@H](C(=O)CO)O)O)O)O",
+      "pubchem_cid": 5984,
+      "isomer_group": "C6H12O6",
+      "description": "D-Fructose, a ketohexose monosaccharide (represented in its open-chain PubChem CID 5984 form); structural isomer of glucose."
+    },
+    {
+      "id": "glycine",
+      "name": "Glycine",
+      "category": "amino_acid",
+      "formula": "C2H5NO2",
+      "molecular_weight": 75.07,
+      "smiles": "C(C(=O)O)N",
+      "pubchem_cid": 750,
+      "description": "The simplest achiral proteinogenic amino acid, possessing both an amino group and a carboxyl group."
+    },
+    {
+      "id": "alanine",
+      "name": "Alanine",
+      "category": "amino_acid",
+      "formula": "C3H7NO2",
+      "molecular_weight": 89.09,
+      "smiles": "C[C@@H](C(=O)O)N",
+      "pubchem_cid": 5950,
+      "description": "L-Alanine, a chiral aliphatic amino acid with a methyl side chain, amino group, and carboxyl group."
+    }
+  ]
+}
