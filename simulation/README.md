@@ -1,37 +1,51 @@
-# Molecular Simulation
+﻿# Molecular Simulation
 
 This folder contains the molecular dynamics simulation code.
 
-It will prepare molecules in water, run simulations using OpenMM,
-and generate trajectories for studying the behaviour of surrounding
+It prepares molecules in water, runs simulations using OpenMM,
+and generates trajectories for studying the behaviour of surrounding
 water molecules.
 
 ---
 
-## Phase 3, Stage 1 — Reproducible Benchmark Workflow (`1-propanol` vs `2-propanol`)
+## Phase 3: Reproducible Benchmark Workflow
+
+The initial benchmark compares `1-propanol` and `2-propanol`.
+Both have molecular formula `C3H8O` but different molecular structures.
 
 ### Files in `simulation/`
 
-- `1-propanol.sdf` & `2-propanol.sdf` — Existing RDKit 3D input conformers (`C3H8O`, 12 atoms each).
-- `simulation_config.json` — Pinned package versions, scientific parameters, `smoke_test` vs `research_production` presets, and feature-extraction cutoffs.
-- `prepare_molecule.py` — Validates SDF formula, SMILES identity, explicit hydrogens, 3D coordinates, assigns `am1bcc` charges, and verifies `OpenFF Sage 2.1.0` parameterization (fails loudly if anything is missing; never silently substitutes force fields or charges).
-- `run_simulation.py` — 7-stage explicit-solvent OpenMM workflow (parameterization, TIP3P water box, energy minimization, NVT equilibration, NPT equilibration, production MD, and `provenance.json` export).
-- `extract_features.py` — Extracts radial distribution functions $g(r)$, 1st/2nd shell water counts, solute–water H-bonds and residence time $\tau_\text{HB}$, water dipole alignment $\langle\cos\theta\rangle$, and tetrahedral order $q$.
-- `molecular_fingerprint_benchmark.ipynb` — Google Colab notebook for running the workflow on Colab GPUs/CPUs without straining a Windows laptop.
+- `1-propanol.sdf` and `2-propanol.sdf`: Existing 3D molecular input structures.
+- `simulation_config.json`: Package versions, simulation parameters, smoke-test and research-production presets.
+- `prepare_molecule.py`: Validates molecular identity, hydrogens, coordinates, AM1-BCC charges and OpenFF parameterization.
+- `run_simulation.py`: OpenMM workflow for solvent preparation, minimization, equilibration, production MD and provenance export.
+- `extract_features.py`: Extracts hydration features, including RDF, water-shell counts, hydrogen bonds, water orientation and tetrahedral order.
+- `molecular_fingerprint_benchmark.ipynb`: Google Colab notebook for running the workflow.
 
-### Scientific Configuration (`simulation_config.json`)
+### Scientific Configuration
 
-- **Force field:** OpenFF Sage 2.1.0 (`openff-2.1.0.offxml`)
-- **Water model:** TIP3P (`amber14/tip3p.xml` for solvent placement; Sage 2.1.0 parameters in OpenMM)
-- **Partial charges:** `am1bcc` (via AmberTools)
-- **Ensemble & electrostatics:** `298.15 K`, `1.0 bar`, periodic boundary conditions, `PME` (`1.0 nm` cutoff), `2.0 fs` timestep with `HBonds` constraints
+The planned configuration includes:
+
+- Force field: OpenFF Sage 2.1.0.
+- Water model: TIP3P.
+- Partial charges: AM1-BCC.
+- Temperature: 298.15 K.
+- Pressure: 1.0 bar.
+- Electrostatics: PME.
+- Cutoff: 1.0 nm.
+- Timestep: 2.0 fs with hydrogen-bond constraints.
+
+These settings describe the intended configuration. Compatibility and correct parameter assignment must be validated before production simulations.
 
 ### Smoke Test vs. Research Production
 
-- **`smoke_test`:** Short run (`5 ps` production, 1 seed) strictly for verifying that the pipeline runs without errors. **Not scientifically sufficient for research conclusions.**
-- **`research_production`:** Full equilibration (`100 ps` NVT + `250 ps` NPT) and `3.0 ns` production across 3 independent random seeds (`101`, `202`, `303`).
+- `smoke_test`: Short run with 5 ps production and one seed. Used only to check whether the pipeline executes. It is not sufficient for research conclusions.
+- `research_production`: Planned equilibration of 100 ps NVT and 250 ps NPT, followed by 3 ns production across three independent seeds: 101, 202 and 303.
 
-### Output & Git Hygiene
+### Output and Git Hygiene
 
-- Simulation trajectories (`.dcd`) and temporary outputs are written under `simulation/outputs/` and excluded from Git via `.gitignore` (`*.dcd`, `simulation/outputs/`, etc.).
-- Only compact, verified CSV summaries, RDF curves, and provenance JSON files should be transferred back to `data/`.
+Simulation trajectories and temporary outputs belong under `simulation/outputs/` and should not be committed to Git.
+
+Only verified, compact feature summaries, RDF data and provenance records should be transferred to `data/`.
+
+Do not report simulated values or scientific conclusions until the corresponding simulations have successfully completed and their outputs have been validated.
