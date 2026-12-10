@@ -1,2 +1,1 @@
-
-molecule,water_count,hydrogen_bonds,rdf_peak
+molecule_id,seed,preset,source,status,provenance,water_count,hydrogen_bonds,rdf_peak
