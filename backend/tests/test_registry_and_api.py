@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 from fastapi import HTTPException
+from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from backend.app import (
@@ -190,8 +191,28 @@ class TestFastAPIEndpoints(unittest.TestCase):
 
     def test_compare_endpoint_is_preserved(self) -> None:
         resp = compare_molecules()
-        self.assertEqual(resp["status"], "error")
-        self.assertEqual(resp["message"], "Data for both molecules is required.")
+        self.assertEqual(resp["status"], "data_not_available")
+        self.assertNotIn("comparison", resp)
+
+    def test_frontend_http_contract(self):
+        client = TestClient(app)
+        for path, key in (("/", "status"), ("/health", "status"),
+                          ("/molecules?category=sugar", "molecules"),
+                          ("/molecules/aspirin", "id"), ("/categories", "categories"),
+                          ("/compare", "status")):
+            with self.subTest(path=path):
+                response = client.get(path, headers={"Origin": "http://localhost:5173"})
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(key, response.json())
+                self.assertEqual(response.headers["access-control-allow-origin"], "http://localhost:5173")
+        for path, status in (("/molecules/bad_id", 422), ("/molecules/missing", 404),
+                             ("/molecules?category=unknown", 404),
+                             ("/compare?molecule_a=missing", 404),
+                             ("/compare?molecule_a=2-propanol", 422)):
+            with self.subTest(path=path):
+                response = client.get(path)
+                self.assertEqual(response.status_code, status)
+                self.assertIsInstance(response.json()["detail"], str)
 
 
 if __name__ == "__main__":
