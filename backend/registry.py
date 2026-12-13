@@ -5,9 +5,12 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, KeysView, List, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
+
+from rdkit import Chem
+from rdkit.Chem import Descriptors, rdMolDescriptors
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CATALOG_PATH = PROJECT_ROOT / "data" / "molecules.json"
@@ -41,7 +44,7 @@ class MoleculeRecord(BaseModel):
     name: str = Field(..., description="Common molecule name.")
     category: str = Field(..., description="Primary molecular category identifier.")
     formula: str = Field(..., description="Molecular formula (e.g. C3H8O).")
-    molecular_weight: float = Field(..., gt=0, description="Molecular weight in g/mol.")
+    molecular_weight: float = Field(..., gt=0, allow_inf_nan=False, description="Molecular weight in g/mol.")
     smiles: str = Field(..., description="Canonical SMILES representation.")
     description: str = Field(..., description="Short scientific description.")
     pubchem_cid: Optional[int] = Field(default=None, gt=0)
@@ -93,12 +96,39 @@ class MoleculeCatalog(BaseModel):
     molecules: List[MoleculeRecord]
 
     @model_validator(mode="after")
-    def ensure_unique_ids(self) -> "MoleculeCatalog":
+    def validate_catalogue(self) -> "MoleculeCatalog":
         seen: set[str] = set()
+        names: set[str] = set()
+        cids: set[int] = set()
+        structures: set[str] = set()
+        for category, info in self.categories.items():
+            if not CATEGORY_PATTERN.fullmatch(category) or not info.name.strip():
+                raise ValueError(f"Invalid category metadata for '{category}'.")
         for molecule in self.molecules:
+            if self.categories and molecule.category not in self.categories:
+                raise ValueError(f"Unregistered category '{molecule.category}'.")
+            name = molecule.name.casefold()
+            if name in names:
+                raise ValueError(f"Duplicate molecule name '{molecule.name}'.")
+            names.add(name)
+            if molecule.pubchem_cid is not None:
+                if molecule.pubchem_cid in cids:
+                    raise ValueError(f"Duplicate PubChem CID {molecule.pubchem_cid}.")
+                cids.add(molecule.pubchem_cid)
             if molecule.id in seen:
                 raise ValueError(f"Duplicate molecule id '{molecule.id}' in catalogue.")
             seen.add(molecule.id)
+            structure = Chem.MolFromSmiles(molecule.smiles)
+            if structure is None:
+                raise ValueError(f"Invalid SMILES for '{molecule.id}'.")
+            if rdMolDescriptors.CalcMolFormula(structure) != molecule.formula:
+                raise ValueError(f"Formula and SMILES disagree for '{molecule.id}'.")
+            if abs(Descriptors.MolWt(structure) - molecule.molecular_weight) > 0.05:
+                raise ValueError(f"Molecular weight and SMILES disagree for '{molecule.id}'.")
+            canonical = Chem.MolToSmiles(structure)
+            if canonical in structures:
+                raise ValueError(f"Duplicate molecular structure for '{molecule.id}'.")
+            structures.add(canonical)
         return self
 
 
@@ -123,6 +153,10 @@ class MoleculeRegistry:
     @property
     def molecule_count(self) -> int:
         return len(self._catalog.molecules)
+
+    @property
+    def molecule_ids(self) -> KeysView[str]:
+        return self._molecules_by_id.keys()
 
     def has_category(self, category_id: str) -> bool:
         normalized = category_id.strip().lower()

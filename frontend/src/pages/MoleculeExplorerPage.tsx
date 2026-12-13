@@ -98,7 +98,10 @@ export function MoleculeExplorerPage() {
         title="Molecule Explorer"
         description="Browse, search, and inspect the 13 registered molecules directly from the FastAPI backend registry."
         actions={
-          <StatusBadge tone={backendStatus === 'online' ? 'online' : 'warning'} pulse={backendStatus === 'online'}>
+          <StatusBadge
+            tone={backendStatus === 'online' ? 'online' : 'warning'}
+            pulse={backendStatus === 'online'}
+          >
             {backendStatus === 'online'
               ? `${filteredMolecules.length} of ${molecules.length} Shown`
               : 'Registry Offline'}

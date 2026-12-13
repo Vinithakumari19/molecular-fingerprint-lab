@@ -1,7 +1,3 @@
-# Data
+# Registry, verified fingerprints and publication data
 
-This folder contains datasets and processed molecular fingerprint
-features used by the project.
-
-It will store simulation metadata, extracted features, and
-machine learning datasets.
+See the [project guide](../README.md) for installation and test commands, [methods](../docs/METHODS.md) for definitions and [results](../docs/RESULTS.md) for evidence and limitations.

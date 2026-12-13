@@ -1,7 +1,3 @@
-# Backend
+# FastAPI service and registry
 
-This folder contains the Python FastAPI backend.
-
-It will handle molecule input, validate molecular data, manage
-simulation and analysis requests, and connect the website to the
-scientific computing modules.
+See the [project guide](../README.md) for installation and test commands, [methods](../docs/METHODS.md) for definitions and [results](../docs/RESULTS.md) for evidence and limitations.

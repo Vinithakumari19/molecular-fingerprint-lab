@@ -1,6 +1,3 @@
-# Documentation
+# Methodology, results and handoff
 
-This folder contains project documentation.
-
-It will include the research question, scientific methodology,
-simulation details, machine learning evaluation, and project reports.
+See the [project guide](../README.md) for installation and test commands, [methods](../docs/METHODS.md) for definitions and [results](../docs/RESULTS.md) for evidence and limitations.

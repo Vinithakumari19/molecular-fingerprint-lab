@@ -1,7 +1,3 @@
-# Machine Learning
+# Grouped exploratory evaluation
 
-This folder contains the machine learning pipeline.
-
-It will process hydration fingerprint features, prepare datasets,
-train models, evaluate prediction performance, and identify
-molecules from their water interaction patterns.
+See the [project guide](../README.md) for installation and test commands, [methods](../docs/METHODS.md) for definitions and [results](../docs/RESULTS.md) for evidence and limitations.

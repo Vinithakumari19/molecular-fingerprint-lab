@@ -1,0 +1,2 @@
+simulation/*.sdf text eol=crlf
+simulation/simulation_config.json text eol=crlf

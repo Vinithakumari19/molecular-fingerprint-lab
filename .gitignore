@@ -89,3 +89,12 @@ simulation/outputs/
 # Other generated files
 .DS_Store
 Thumbs.db
+
+*.tsbuildinfo
+.env*
+*.pem
+*.key
+md-env/
+bin/micromamba
+mfl-*.zip
+summaries.zip
