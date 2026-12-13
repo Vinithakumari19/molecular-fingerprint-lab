@@ -1,3 +1,4 @@
+import { Benchmark } from '../components/Benchmark'
 import { useState } from 'react'
 import {
   Activity,
@@ -23,8 +24,8 @@ export function SimulationWorkspacePage() {
   const [selectedId, setSelectedId] = useState('1-propanol')
   const [waterModel, setWaterModel] = useState('TIP3P')
   const [temperatureK, setTemperatureK] = useState('298.15')
-  const [boxPaddingNm, setBoxPaddingNm] = useState('1.2')
-  const [durationNs, setDurationNs] = useState('2.0')
+  const [boxPaddingNm, setBoxPaddingNm] = useState('1.4')
+  const [durationNs, setDurationNs] = useState('3.0')
 
   const selectedMolecule =
     molecules.find((m) => m.id === selectedId) ?? molecules[0] ?? null
@@ -32,16 +33,13 @@ export function SimulationWorkspacePage() {
   return (
     <div className="space-y-6 pb-8">
       <SectionHeader
-        eyebrow="Phase 3 Preparation · Execution Disabled"
+        eyebrow="Production records and protocol planner"
         title="Simulation Workspace"
-        description="Configure explicit-solvent OpenMM molecular dynamics protocols for registered molecules. Simulation execution will unlock in Phase 3."
-        actions={
-          <StatusBadge tone="warning">
-            Preparation Mode · No MD Runs Executed
-          </StatusBadge>
-        }
+        description="Configure explicit-solvent OpenMM molecular dynamics protocols for registered molecules. Execution runs separately in the scientific environment."
+        actions={<StatusBadge tone="warning">Protocol planner</StatusBadge>}
       />
 
+      <Benchmark mode="runs" />
       <BackendStatusBanner
         backendStatus={backendStatus}
         error={error}
@@ -56,7 +54,7 @@ export function SimulationWorkspacePage() {
               <Settings2 className="w-4 h-4 text-cyan-400" />
               <span>MD Protocol Configuration</span>
             </h2>
-            <StatusBadge tone="info">OpenMM Planned</StatusBadge>
+            <StatusBadge tone="info">OpenMM</StatusBadge>
           </div>
 
           <div className="space-y-4">
@@ -159,13 +157,10 @@ export function SimulationWorkspacePage() {
 
           <div className="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-slate-400">
-              Execution is disabled in Phase 2 to keep the workspace safe.
+              Planner changes do not modify completed simulations.
             </span>
-            <Button
-              disabled
-              leftIcon={<Lock className="w-3.5 h-3.5" />}
-            >
-              Run OpenMM Simulation (Phase 3)
+            <Button disabled leftIcon={<Lock className="w-3.5 h-3.5" />}>
+              Offline execution
             </Button>
           </div>
         </GlassCard>
@@ -219,7 +214,7 @@ export function SimulationWorkspacePage() {
                       <>
                         <Clock className="w-4 h-4 text-amber-300 shrink-0" />
                         <span className="text-slate-300">
-                          Needs 3D conformer generation from SMILES in Phase 3
+                          Needs 3D conformer generation from SMILES
                         </span>
                       </>
                     )}

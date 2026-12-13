@@ -106,7 +106,7 @@ export function AppShell({
           </StatusBadge>
         </div>
         <p className="text-[11px] text-slate-500 leading-relaxed">
-          Phase 2 UI Foundation · FastAPI Registry Ready
+          Explicit-solvent MD · Hydration fingerprints
         </p>
       </div>
     </div>

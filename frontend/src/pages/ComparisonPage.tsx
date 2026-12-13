@@ -1,33 +1,19 @@
+import { Benchmark, useBenchmark } from '../components/Benchmark'
 import { useMemo, useState } from 'react'
 import { Check, GitCompare, Info } from 'lucide-react'
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
+
 import { BackendStatusBanner } from '../components/BackendStatusBanner'
 import {
   Button,
   CategoryBadge,
   GlassCard,
-  SampleBadge,
   SectionHeader,
   StatusBadge,
 } from '../components/ui'
 import { useLabData } from '../context/LabDataContext'
 
-const SAMPLE_COMPARE_METRICS = [
-  { feature: '1st Shell Waters', a: 18, b: 15 },
-  { feature: 'H-Bond Donors', a: 1.0, b: 0.9 },
-  { feature: 'H-Bond Acceptors', a: 1.3, b: 1.1 },
-  { feature: 'RDF 1st Peak', a: 2.4, b: 2.1 },
-]
-
 export function ComparisonPage() {
+  const { data: benchmark } = useBenchmark()
   const { backendStatus, molecules, compareStatus, error, refresh } =
     useLabData()
 
@@ -99,7 +85,9 @@ export function ComparisonPage() {
             <Button
               size="sm"
               variant="secondary"
-              onClick={() => setSelectedIds(['aspirin', 'caffeine', 'paracetamol'])}
+              onClick={() =>
+                setSelectedIds(['aspirin', 'caffeine', 'paracetamol'])
+              }
             >
               Pharmaceuticals
             </Button>
@@ -142,7 +130,8 @@ export function ComparisonPage() {
         <Info className="w-4 h-4 text-cyan-300 shrink-0 mt-0.5" />
         <div className="space-y-1 text-xs">
           <div className="font-semibold text-slate-100">
-            Live Backend Hydration Comparison Status (<code className="font-mono-sci text-cyan-300">GET /compare</code>)
+            Live Backend Hydration Comparison Status (
+            <code className="font-mono-sci text-cyan-300">GET /compare</code>)
           </div>
           <p className="text-slate-400 leading-relaxed">
             Backend response:{' '}
@@ -151,9 +140,11 @@ export function ComparisonPage() {
                 ? `${compareStatus.status}: ${compareStatus.message ?? 'Ready'}`
                 : 'Backend offline or not yet queried'}
             </code>
-            . Real hydration comparison metrics will appear automatically once{' '}
-            <code className="font-mono-sci text-slate-300">data/hydration_features.csv</code>{' '}
-            contains computed simulation rows.
+            . Results require validated rows in{' '}
+            <code className="font-mono-sci text-slate-300">
+              data/hydration_features.csv
+            </code>{' '}
+            .
           </p>
         </div>
       </GlassCard>
@@ -170,7 +161,8 @@ export function ComparisonPage() {
 
         {selectedMolecules.length < 2 ? (
           <div className="py-6 text-center text-xs text-slate-400">
-            Select at least two molecules above to compare their properties side by side.
+            Select at least two molecules above to compare their properties side
+            by side.
           </div>
         ) : (
           <table className="w-full text-left text-xs border-collapse min-w-[540px]">
@@ -200,7 +192,7 @@ export function ComparisonPage() {
                     {mol.molecular_weight.toFixed(2)}
                   </td>
                   <td className="py-3 px-3 font-mono-sci text-amber-300">
-                    Not computed yet
+                    {benchmark?.stats[mol.id] ? '3 runs' : 'Unavailable'}
                   </td>
                   <td className="py-3 pl-3 font-mono-sci text-slate-300">
                     {mol.smiles}
@@ -212,40 +204,7 @@ export function ComparisonPage() {
         )}
       </GlassCard>
 
-      {/* Illustrative Sample Fingerprint Comparison */}
-      <GlassCard className="p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h2 className="font-display text-base font-semibold text-slate-100">
-              Hydration Fingerprint Comparison Layout
-            </h2>
-            <p className="text-xs text-slate-400">
-              Visual template showing how computed hydration observables will be compared across solutes.
-            </p>
-          </div>
-          <SampleBadge />
-        </div>
-
-        <div className="h-60 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={SAMPLE_COMPARE_METRICS}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-              <XAxis dataKey="feature" stroke="#94a3b8" fontSize={11} />
-              <YAxis stroke="#94a3b8" fontSize={11} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: '#091126',
-                  borderColor: 'rgba(34,211,238,0.3)',
-                  borderRadius: '10px',
-                  fontSize: '12px',
-                }}
-              />
-              <Bar dataKey="a" name="Sample Solute A" fill="#22d3ee" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="b" name="Sample Solute B" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </GlassCard>
+      <Benchmark ids={selectedIds} />
     </div>
   )
 }

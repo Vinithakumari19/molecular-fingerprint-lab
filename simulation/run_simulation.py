@@ -68,6 +68,8 @@ def select_openmm_platform(openmm_mod: Any, preferred: Optional[str] = None):
         for i in range(openmm_mod.Platform.getNumPlatforms())
     ]
 
+    if preferred and preferred not in available:
+        raise RuntimeError(f"Requested platform {preferred} unavailable: {available}")
     if preferred and preferred in available:
         return openmm_mod.Platform.getPlatformByName(preferred), available
 
@@ -93,10 +95,17 @@ def build_solvated_interchange(
 
     modeller = app.Modeller(omm_solute_top, omm_solute_pos)
     water_template_ff = app.ForceField(sci_params["modeller_water_xml"])
+    # Modeller queries the solute LJ radii before adding waters.
+    vacuum = Interchange.from_smirnoff(force_field=ForceField(sci_params["force_field"]),
+        topology=solute_top, charge_from_molecules=[solute_off]).to_openmm(combine_nonbonded_forces=True)
+    water_template_ff.createSystem = lambda *args, **kwargs: vacuum
+    import numpy as np
+    xyz = np.asarray(omm_solute_pos.value_in_unit(unit.nanometer))
+    side = np.linalg.norm(np.ptp(xyz, axis=0)) + 2 * box_padding_nm
     modeller.addSolvent(
         water_template_ff,
         model=sci_params["water_model"],
-        padding=box_padding_nm * unit.nanometer,
+        boxSize=unit.Quantity([side]*3, unit.nanometer),
     )
 
     water_off = Molecule.from_smiles("O")
@@ -114,7 +123,11 @@ def build_solvated_interchange(
         charge_from_molecules=[solute_off],
     )
 
-    omm_system = interchange.to_openmm()
+    omm_system = interchange.to_openmm(combine_nonbonded_forces=True)
+    import openmm
+    nb = next(f for f in omm_system.getForces() if isinstance(f, openmm.NonbondedForce))
+    nb.setNonbondedMethod(nb.PME)
+    nb.setCutoffDistance(sci_params["nonbonded_cutoff_nm"]*unit.nanometer)
     omm_topology = modeller.getTopology()
     omm_positions = modeller.getPositions()
 
@@ -154,6 +167,17 @@ def run_hydration_simulation(
         run_dir = output_root / molecule_id / preset_name / f"seed_{seed}"
         run_dir.mkdir(parents=True, exist_ok=True)
         provenance_path = run_dir / "provenance.json"
+        import random, hashlib
+        random.seed(seed)
+        marker = run_dir / "resume.json"
+        key = hashlib.sha256(config_path.read_bytes() + prepared.sdf_path.read_bytes() + str(seed).encode()).hexdigest()
+        if provenance_path.exists():
+            old = json.loads(provenance_path.read_text())
+            if old.get("status") == "completed":
+                if old.get("input_sha256") != key:
+                    raise ValueError("Existing run has different inputs")
+                run_summaries.append(old)
+                continue
         start_time = time.time()
 
         provenance: Dict[str, Any] = {
@@ -164,6 +188,7 @@ def run_hydration_simulation(
             "preset": preset_name,
             "is_production_scientific_data": bool(preset["is_production_scientific_data"]),
             "seed": int(seed),
+            "input_sha256": key,
             "started_utc": datetime.now(timezone.utc).isoformat(),
             "host_os": platform.platform(),
             "software_versions": software_versions,
@@ -175,6 +200,7 @@ def run_hydration_simulation(
         }
 
         try:
+            provenance["charges_e"] = prepared.off_molecule.partial_charges.magnitude.tolist()
             system, topology, positions, water_count = build_solvated_interchange(
                 prepared_solute=prepared,
                 box_padding_nm=float(preset["box_padding_nm"]),
@@ -232,24 +258,44 @@ def run_hydration_simulation(
             # Stage 6: Production MD
             dcd_path = run_dir / "production.dcd"
             state_csv_path = run_dir / "md_state.csv"
-            simulation.reporters.append(
-                app.DCDReporter(str(dcd_path), int(preset["dcd_report_interval"]))
-            )
-            simulation.reporters.append(
-                app.StateDataReporter(
-                    str(state_csv_path),
-                    int(preset["state_report_interval"]),
-                    step=True,
-                    time=True,
-                    potentialEnergy=True,
-                    kineticEnergy=True,
-                    temperature=True,
-                    density=True,
-                    volume=True,
-                )
-            )
-            simulation.step(int(preset["production_steps"]))
-
+            done = 0
+            if marker.exists():
+                record = json.loads(marker.read_text())
+                if record["key"] != key:
+                    raise RuntimeError("Checkpoint inputs changed")
+                done = record["steps"]
+                simulation.loadCheckpoint(str(run_dir / record["checkpoint"]))
+                assert simulation.currentStep == preset["nvt_steps"] + preset["npt_steps"] + done
+                for path, size in zip((dcd_path,state_csv_path),record["sizes"]):
+                    if path.stat().st_size < size:
+                        raise IOError("Incomplete checkpoint files")
+                    with path.open("r+b") as handle:
+                        handle.truncate(size)
+                        if path == dcd_path:
+                            handle.write(bytes.fromhex(record["header"]))
+                provenance.update(record["provenance"])
+            while done < preset["production_steps"]:
+                chunk = min(50000, preset["production_steps"] - done)
+                dcd = app.DCDReporter(str(dcd_path), preset["dcd_report_interval"], append=bool(done))
+                with state_csv_path.open("a" if done else "w") as log:
+                    stats = app.StateDataReporter(log, preset["state_report_interval"],
+                        step=True,time=True,potentialEnergy=True,kineticEnergy=True,
+                        temperature=True,density=True,volume=True,append=bool(done))
+                    simulation.reporters = [dcd,stats]
+                    simulation.step(chunk)
+                    simulation.reporters.clear()
+                dcd._out.close()
+                done += chunk
+                name = f"restart-{done}.chk"
+                simulation.saveCheckpoint(str(run_dir / name))
+                tmp = marker.with_suffix(".tmp")
+                with dcd_path.open("rb") as fh:
+                    header = fh.read(276).hex()
+                tmp.write_text(json.dumps(dict(key=key,steps=done,checkpoint=name,
+                    sizes=[dcd_path.stat().st_size,state_csv_path.stat().st_size],
+                    header=header,provenance=provenance)))
+                tmp.replace(marker)
+                print(molecule_id,seed,done,flush=True)
             final_pdb_path = run_dir / "final.pdb"
             final_state = simulation.context.getState(getPositions=True, enforcePeriodicBox=True)
             with final_pdb_path.open("w", encoding="utf-8") as handle:

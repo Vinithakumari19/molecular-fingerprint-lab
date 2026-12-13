@@ -20,7 +20,7 @@ export class ApiError extends Error {
   }
 }
 
-async function requestJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+export async function requestJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   const url = `${API_BASE_URL}${path}`
   let response: Response
 

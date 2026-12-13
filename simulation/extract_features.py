@@ -377,6 +377,8 @@ def extract_features_from_trajectory(
             provenance = json.load(handle)
 
     traj = md.load(str(trajectory_path), top=str(topology_path))
+    if "preset_parameters" in provenance:
+        traj.time = np.arange(traj.n_frames) * sci["timestep_fs"] * provenance["preset_parameters"]["dcd_report_interval"] / 1000
     selections = _select_solute_and_water_indices(traj)
     water_triplets = _build_water_triplets(traj)
 

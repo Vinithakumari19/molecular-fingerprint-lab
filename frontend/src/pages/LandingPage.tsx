@@ -18,7 +18,7 @@ const RESEARCH_STAGES = [
   {
     step: '01',
     title: 'Multi-Molecule Registry',
-    status: 'Active · Phase 1',
+    status: 'Active',
     description:
       'Structured PubChem-verified catalogue spanning alcohols, organic acids, pharmaceuticals, sugars, and amino acids.',
     icon: Database,
@@ -50,7 +50,7 @@ const RESEARCH_STAGES = [
     title: 'ML Classification & Discovery',
     status: 'Lab UI Ready',
     description:
-      'Train models to test whether water-shell signatures uniquely distinguish molecules and structural isomers.',
+      'Train models to test whether water-shell signatures distinguish molecules and structural isomers.',
     icon: BrainCircuit,
     to: '/ml-lab',
     accent: 'text-violet-300 border-violet-400/25 bg-violet-500/10',
@@ -78,7 +78,7 @@ export function LandingPage() {
                   {health.molecules_loaded} Registry Molecules Live
                 </StatusBadge>
               ) : (
-                <StatusBadge tone="violet">Phase 2 Interface</StatusBadge>
+                <StatusBadge tone="violet">Hydration benchmark</StatusBadge>
               )}
             </div>
 
@@ -89,18 +89,22 @@ export function LandingPage() {
                 Hidden in Water
               </h1>
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                Molecular Fingerprint Lab investigates a foundational question in
-                solvation science:{' '}
+                Molecular Fingerprint Lab investigates a foundational question
+                in solvation science:{' '}
                 <span className="text-cyan-200 font-medium">
-                  “Can the behaviour of surrounding water molecules create unique
-                  hydration fingerprints that help distinguish different molecules?”
+                  “Can the behaviour of surrounding water molecules create
+                  unique hydration fingerprints that help distinguish different
+                  molecules?”
                 </span>
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link to="/dashboard">
-                <Button size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
+                <Button
+                  size="lg"
+                  rightIcon={<ArrowRight className="w-4 h-4" />}
+                >
                   Open Research Dashboard
                 </Button>
               </Link>
@@ -139,8 +143,8 @@ export function LandingPage() {
                   Solvation Shell Concept
                 </div>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  Central solute cluster surrounded by oriented H₂O molecules and
-                  concentric hydration-shell ridges.
+                  Central solute cluster surrounded by oriented H₂O molecules
+                  and concentric hydration-shell ridges.
                 </p>
               </div>
               <div className="w-full grid grid-cols-2 gap-2 pt-1 text-center font-mono-sci text-[11px]">
@@ -174,12 +178,14 @@ export function LandingPage() {
           </h2>
           <p className="text-sm text-slate-300 leading-relaxed">
             Even subtle structural differences—such as moving a hydroxyl group
-            from the end carbon in <span className="font-mono-sci text-cyan-300">1-propanol</span> to
-            the middle carbon in <span className="font-mono-sci text-cyan-300">2-propanol</span>—reshape
-            local hydrophobic exposure, hydrogen-bond geometry, and first-shell
-            water ordering. By quantifying those solvent patterns across alcohols,
-            acids, drugs, sugars, and amino acids, we aim to build interpretable
-            hydration fingerprints for machine learning.
+            from the end carbon in{' '}
+            <span className="font-mono-sci text-cyan-300">1-propanol</span> to
+            the middle carbon in{' '}
+            <span className="font-mono-sci text-cyan-300">2-propanol</span>
+            —reshape local hydrophobic exposure, hydrogen-bond geometry, and
+            first-shell water ordering. By quantifying those solvent patterns
+            across alcohols, acids, drugs, sugars, and amino acids, we aim to
+            build interpretable hydration fingerprints for machine learning.
           </p>
         </GlassCard>
 
@@ -192,12 +198,14 @@ export function LandingPage() {
               Zero Fabricated Science
             </h3>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Registry metadata is fetched live from FastAPI. OpenMM simulations
-              and ML training have not been executed yet, so all analytical charts
-              are clearly marked as sample previews.
+              FastAPI serves the molecule registry and verified trajectory
+              summaries. The benchmark covers only the two propanol isomers.
             </p>
           </div>
-          <Link to="/simulations" className="text-xs font-medium text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1.5">
+          <Link
+            to="/simulations"
+            className="text-xs font-medium text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1.5"
+          >
             <span>Inspect Simulation Preparation</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
@@ -222,10 +230,15 @@ export function LandingPage() {
             const Icon = stage.icon
             return (
               <Link key={stage.step} to={stage.to} className="block group">
-                <GlassCard variant="interactive" className="p-5 h-full flex flex-col justify-between gap-4">
+                <GlassCard
+                  variant="interactive"
+                  className="p-5 h-full flex flex-col justify-between gap-4"
+                >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className={`p-2.5 rounded-xl border ${stage.accent}`}>
+                      <div
+                        className={`p-2.5 rounded-xl border ${stage.accent}`}
+                      >
                         <Icon className="w-4 h-4" />
                       </div>
                       <span className="font-mono-sci text-xs text-slate-500">

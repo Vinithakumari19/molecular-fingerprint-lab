@@ -1,7 +1,3 @@
-# Frontend
+# React and TypeScript analysis interface
 
-This folder contains the website interface for Molecular Fingerprint Lab.
-
-It will allow users to enter molecules, view molecular structures,
-compare hydration fingerprints, and explore simulation and machine
-learning results.
+See the [project guide](../README.md) for installation and test commands, [methods](../docs/METHODS.md) for definitions and [results](../docs/RESULTS.md) for evidence and limitations.

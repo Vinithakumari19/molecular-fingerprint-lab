@@ -1,51 +1,43 @@
-﻿# Molecular Simulation
+# Reproducing the simulation
 
-This folder contains the molecular dynamics simulation code.
+Use a free NVIDIA GPU runtime on Linux x86-64. The actual run used Colab T4 with driver 580.82.07. The PyTorch CUDA 13 check was only a connectivity check. OpenMM ran in a different isolated CUDA 12 environment. The original CondaColab and Pixi routes are unnecessary. The recommended-platform string in the original input JSON remains for input hash compatibility. The lock and this guide supersede that label.
 
-It prepares molecules in water, runs simulations using OpenMM,
-and generates trajectories for studying the behaviour of surrounding
-water molecules.
+## Notebook
 
----
+Upload the project so /content/lab/simulation exists. Open molecular_fingerprint_benchmark.ipynb on Colab. Select a free GPU, run setup and both smoke tests before the production cell. Download the ZIP for each validated run. The notebook invokes the same CLI as the bridge. Colab scratch storage is temporary. Save an in-progress directory externally before releasing a runtime.
 
-## Phase 3: Reproducible Benchmark Workflow
+## Command line
 
-The initial benchmark compares `1-propanol` and `2-propanol`.
-Both have molecular formula `C3H8O` but different molecular structures.
+From the repository root with micromamba installed, use a new environment.
 
-### Files in `simulation/`
+```sh
+micromamba create -y -n mfl -f simulation/conda-linux-64.lock
+micromamba activate mfl
+nvidia-smi
+set -e
+for m in 1-propanol 2-propanol; do
+  python simulation/run_simulation.py --platform CUDA --molecule "$m" --preset smoke_test --seed 42
+  python simulation/verify.py "simulation/outputs/$m/smoke_test/seed_42"
+done
+for s in 101 202 303; do
+  for m in 1-propanol 2-propanol; do
+    python simulation/run_simulation.py --platform CUDA --molecule "$m" --preset research_production --seed "$s"
+    python simulation/verify.py "simulation/outputs/$m/research_production/seed_$s"
+  done
+done
+```
 
-- `1-propanol.sdf` and `2-propanol.sdf`: Existing 3D molecular input structures.
-- `simulation_config.json`: Package versions, simulation parameters, smoke-test and research-production presets.
-- `prepare_molecule.py`: Validates molecular identity, hydrogens, coordinates, AM1-BCC charges and OpenFF parameterization.
-- `run_simulation.py`: OpenMM workflow for solvent preparation, minimization, equilibration, production MD and provenance export.
-- `extract_features.py`: Extracts hydration features, including RDF, water-shell counts, hydrogen bonds, water orientation and tetrahedral order.
-- `molecular_fingerprint_benchmark.ipynb`: Google Colab notebook for running the workflow.
+Run these shell loops only on Linux. The Python programs themselves accept explicit paths. For fresh independent reruns choose a new --output-dir and pass the new directory to verification. Confirm the lock file has 317 package URLs. The original solve used conda-forge, Python 3.11, OpenMM 8.2, openff-toolkit 0.16.5, openff-interchange 0.3.29, openff-forcefields 2026.01.0, AmberTools 26.0, MDTraj 1.11.1, RDKit 2026.09.3 and NumPy 1.26.4.
 
-### Scientific Configuration
+## Restart example
 
-The planned configuration includes:
+Restore the complete seed directory including production.dcd, md_state.csv, equilibrated.pdb, resume.json and the checkpoint referenced by that marker. Preserve original inputs and line endings. From the root run the exact same command, for example
 
-- Force field: OpenFF Sage 2.1.0.
-- Water model: TIP3P.
-- Partial charges: AM1-BCC.
-- Temperature: 298.15 K.
-- Pressure: 1.0 bar.
-- Electrostatics: PME.
-- Cutoff: 1.0 nm.
-- Timestep: 2.0 fs with hydrogen-bond constraints.
+```sh
+python simulation/run_simulation.py --platform CUDA --molecule 1-propanol --preset research_production --seed 101
+python simulation/verify.py simulation/outputs/1-propanol/research_production/seed_101
+```
 
-These settings describe the intended configuration. Compatibility and correct parameter assignment must be validated before production simulations.
+The runner rebuilds the system, repeats initialization and equilibration, then loads the saved production context. Each 50,000 steps (100 ps) a marker records the committed file lengths, DCD header and checkpoint. A restart trims uncommitted output and appends only the remaining steps. Completed runs with matching input hashes are skipped. Verify them again. Keep the original files if a checkpoint is incompatible. OpenMM binary checkpoints need a compatible system, software and GPU. Incompatible checkpoints require a fresh seed directory and a complete rerun. A lost VM cannot be restored from files that existed only in its scratch storage.
 
-### Smoke Test vs. Research Production
-
-- `smoke_test`: Short run with 5 ps production and one seed. Used only to check whether the pipeline executes. It is not sufficient for research conclusions.
-- `research_production`: Planned equilibration of 100 ps NVT and 250 ps NPT, followed by 3 ns production across three independent seeds: 101, 202 and 303.
-
-### Output and Git Hygiene
-
-Simulation trajectories and temporary outputs belong under `simulation/outputs/` and should not be committed to Git.
-
-Only verified, compact feature summaries, RDF data and provenance records should be transferred to `data/`.
-
-Do not report simulated values or scientific conclusions until the corresponding simulations have successfully completed and their outputs have been validated.
+The production preset is 3 ns per seed plus 0.35 ns equilibration. See [methods](../docs/METHODS.md) for the full protocol.

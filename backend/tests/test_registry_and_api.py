@@ -190,7 +190,10 @@ class TestFastAPIEndpoints(unittest.TestCase):
         self.assertEqual(total, 13)
 
     def test_compare_endpoint_is_preserved(self) -> None:
-        resp = compare_molecules()
+        from unittest.mock import patch
+        from pathlib import Path
+        with patch("backend.app.HYDRATION_DATA_PATH",Path("missing-fixture.csv")):
+            resp = compare_molecules()
         self.assertEqual(resp["status"], "data_not_available")
         self.assertNotIn("comparison", resp)
 
