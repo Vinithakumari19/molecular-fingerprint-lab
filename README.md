@@ -2,6 +2,12 @@
 
 Explore a 13-molecule registry and compare hydration around 1-propanol and 2-propanol. The benchmark uses explicit-water OpenMM molecular dynamics. Only the two propanols have production data. The React app is a read-only analysis interface with a separate protocol planner.
 
+## Reading the benchmark
+
+Six production trajectories cover two propanol isomers with three independent-seed replicas per isomer. Each trajectory spans 3 ns, giving 18 ns of aggregate production. Seven of 16 extracted hydration descriptors enter classification. Each classifier achieved a reproducible but exploratory 100% accuracy on the same six held-out runs across three seed-pair folds. Generalisation to unseen molecules and simulation convergence have not been demonstrated. There has been no external experimental validation.
+
+The hashes on Results & Provenance identify the original DCDs. A separate archive fixes the DCD terminal step and final PDB cell for all six runs. The coordinates, periodic trajectory cells and published results are unchanged. Read the [scientific metadata correction report](docs/SCIENTIFIC_METADATA_CORRECTION_REPORT.md) before using a trajectory or PDB. Keep the original equilibrated PDBs as topology references only.
+
 ## Start locally on Windows
 
 For this checkout, open two PowerShell terminals at the repository root. Use the project interpreter explicitly. The existing environment and frontend dependencies are sufficient.

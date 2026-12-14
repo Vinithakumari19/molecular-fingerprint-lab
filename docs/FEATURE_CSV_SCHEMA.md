@@ -2,6 +2,12 @@
 
 The application reads `data/hydration_features.csv` and the matching `data/benchmark.json`. The unit of observation is **one completed production trajectory**. Submit six rows, one for each of the two solutes at each of three seeds. Keep each trajectory intact. Do not split time frames into separate examples.
 
+## Which hash belongs in the CSV
+
+The schema and all existing values are unchanged. The six published rows retain their **original** production DCD digests from `verified.json`. The [correction report](SCIENTIFIC_METADATA_CORRECTION_REPORT.md) documents a separate archive with corrected DCD terminal steps and final PDB cells. Join `Scientific-metadata-hash-map.csv` by original digest and relative path to find the corresponding archival copy. Keep these 12 derivative digests out of the existing release and validate `--raw` against the original folders.
+
+All 16 descriptors are reported. The seven classifier inputs are `water_count`, `hydrogen_bonds`, `rdf_peak`, `rdf_peak_r_angstrom`, `hbond_residence_ps`, `dipole_cos_theta_shell1` and `tetrahedral_order_q_shell1`. Seed is used only to group evaluation folds. Neither the terminal step nor a PDB box enters this matrix.
+
 ## Exact header
 
 UTF-8 (a leading BOM is accepted), comma delimiter, decimal point, one header, standard CSV quoting. All 22 columns are required in this order. There are no optional columns in the release file. Row order is flexible. The publisher emits molecule then seed order.
@@ -56,7 +62,7 @@ The run folder is `simulation/outputs/<molecule_id>/research_production/seed_<se
 
 - `verified.json` with hashes for `production.dcd`, `equilibrated.pdb`, `final.pdb`, `md_state.csv`, `provenance.json`, `<molecule_id>_features.json` and `<molecule_id>_rdf.csv`.
 - Include the run's `<molecule_id>_summary.csv` for review if available. Keep machine settings, temperature, water model, charge model and paths in provenance. No extra columns belong in the release CSV.
-- Both feature and provenance JSON must mark production true. Each run uses the protocol in `simulation/simulation_config.json`, 1,500,000 production steps at 2 fs and one frame every 500 steps, yielding 3,000 frames. The verifier in `simulation/verify.py` performs the independent scientific checks in the simulation environment.
+- Both feature and provenance JSON must mark production true. Each run uses the protocol in `simulation/simulation_config.json`, 1,500,000 production steps at 2 fs and one frame every 500 steps, yielding 3,000 frames. For new runs, `simulation/verify.py` checks timing and both state-specific PDB cells before extracting features. The original runs predate the equilibration box field.
 - Each RDF file has 200 bins centred at 0.025 to 9.975 Å in 0.05 Å increments. Its columns are `r_angstrom,g_polar_oxygen,g_nonpolar_carbon,g_heavy_total`. The three g(r) values are dimensionless and nonnegative. The scalar CSV alone cannot reconstruct curves.
 
 ## Validate and import on Windows

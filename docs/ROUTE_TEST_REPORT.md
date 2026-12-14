@@ -17,6 +17,12 @@ The baseline had seven named pages. Its wildcard redirects to home. The new `/re
 
 The harness navigated via the sidebar, reloaded each deep link and checked the heading, API responses, content, chart or viewer readiness and document width. It also checked table widths. All pages requested health, catalogue, categories and the shared publication. Explorer requested a structure. Comparison requested the active pair. Detailed controls were exercised on desktop, with a further seed and molecule change on the narrow layout.
 
+## Final Explorer and provenance checks
+
+Chrome checked 1366 × 768, 390 × 844, 1440 × 960, 1024 × 680, 1280 × 580, 320 × 660 and 768 × 1024 layouts. At 1366 × 768 the list scrolled 330 px while the details stayed at zero. Scrolling the details 271 px left the list at 330 px and the page at zero. Selecting another molecule returned the details to the viewer. The narrow layout retained the stacked viewer and bounded list. All 13 structures rendered.
+
+The updated Results & Provenance text identifies the six trajectories, seven classifier features, six held-out predictions, limitations and archival changes. The submitted evidence includes the captured route text. All 96 displayed descriptor values, six PCA points, three model tables and 14,400 plotted RDF points passed the independent checks. See `logs/scroll.log`, `logs/display.log` and `checks/route-results.txt`.
+
 ## Viewer and diagnostics
 
 Chrome used software WebGL for headless testing. A drag, a wheel event and a switch to space filling each changed the captured canvas pixels. Returning to ball and stick avoided a second structure request. The clipboard callback used an in-page stub to preserve the workstation clipboard. External PubChem navigation was outside the local suite.
@@ -34,4 +40,4 @@ $env:PLAYWRIGHT_PYTHON_PATH = (Resolve-Path '..\..\work\packages').Path
 
 The environment variable points to this workstation's existing Playwright installation. Omit it if Playwright is installed in the project environment. The harness starts FastAPI plus static assets on an ephemeral loopback port and shuts them down at the end. Use `--suite routes`, `--suite actions` or `--suite errors` for smaller runs. The healthy tests require a validated publication.
 
-Screenshots are in the accompanying evidence archive under `screenshots/desktop/` and `screenshots/mobile/`. Both folders contain `home.png`, `dashboard.png`, `molecules.png`, `simulations.png`, `hydration.png`, `compare.png`, `results.png` and `ml-lab.png`. The project keeps the same images in ignored `.qa/screenshots/`.
+Screenshots are in the accompanying evidence archive under `screenshots/desktop/` and `screenshots/mobile/`. Both folders contain `home.png`, `dashboard.png`, `molecules.png`, `simulations.png`, `hydration.png`, `compare.png`, `results.png` and `ml-lab.png`. The separate `explorer/` folder includes the before and after views and scrolling examples.

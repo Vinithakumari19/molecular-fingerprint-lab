@@ -2,21 +2,24 @@
 
 ## Execution evidence
 
-Verified on Windows with PowerShell 7.7.0, Python 3.12.10 from the project virtual environment, Node 26.15.0 and npm 11.21.3. Existing dependencies were used throughout. The accompanying evidence archive contains the logs below.
+Verified on Windows with PowerShell 7.7.0, Python 3.12.10 from the project virtual environment, Node 26.15.0 and npm 11.21.3. The application environment was unchanged. The metadata checks used isolated OpenMM 8.2.0 and MDTraj 1.11.1 packages. Logs are under `logs/` in the evidence ZIP. The two subset runs and development proxy check are retained from the earlier integration pass and labelled below. All full suites, the build and publication validation ran again after the changes.
 
 | Check | Observed result | Log |
 |---|---|---|
-| All backend tests | 68 passed, 22 subtests passed, 1 deprecation warning, 6.66 s | pytest.log |
-| Registry, hydration and production tests rerun separately | 21 passed plus 22 subtests | api.log |
-| Publication, CSV, CLI, leakage and mutation tests rerun separately | 47 passed | publication.log |
-| Frontend Node tests | 17 passed, 0 failed | frontend.log |
+| All backend tests | 68 passed, 22 subtests passed, 1 deprecation warning, 17.55 s | backend-tests.log |
+| Registry, hydration and production tests (earlier subset) | 21 passed plus 22 subtests | api.log |
+| Publication, CSV, CLI, leakage and mutation tests (earlier subset) | 47 passed | publication.log |
+| Frontend Node tests | 17 passed, 0 failed | frontend-tests.log |
 | TypeScript | No-emit check passed. Build type check passed too | typescript.log |
-| Vite 6.4.6 production build | 2,447 modules transformed, successful in 7.29 s | build.log |
+| Vite 6.4.6 production build | 2,447 modules transformed, successful in 10.10 s | build.log |
 | Chrome and Playwright | 8 routes × 2 viewports, interactions and fault injection passed | browser-all.log |
 | Production evidence | All 6 records, 42 file digests, 200 RDF bins per run and grouped evaluation passed | validation.log |
-| Vite development proxy | HTTP 200 from health, results, main module, benchmark and selected pair. Both ports closed | dev.log |
+| Vite development proxy (earlier check) | HTTP 200 from health, results, main module, benchmark and selected pair. Both ports closed | dev.log |
+| Metadata regression | 7 cases passed including the OpenMM writer and MDTraj reader | metadata-tests.log |
+| Scientific preservation | All six production copies verified against original logs and the earlier independent evidence | archive.log, unchanged.log, preservation.log |
+| Browser measurements | Seven Explorer sizes, 96 displayed descriptor values and 14,400 RDF points passed | scroll.log, surfaces.log, display.log |
 
-The two backend subsets partition the 68 tests. The 22 subtests are reported separately. No missing package installation was needed. The initial build found one unused import. It was removed and the build reran successfully. An early local startup probe checked the Windows launcher before the listener had exited. The final probe waited for readiness and shutdown and confirmed both listeners closed.
+The two backend subsets partition the 68 tests. The 22 subtests are reported separately. No web application dependency installation was needed. The initial build found one unused import. It was removed and the build reran successfully. An early local startup probe checked the Windows launcher before the listener had exited. The final probe waited for readiness and shutdown and confirmed both listeners closed.
 
 ## Failure behaviour
 

@@ -11,6 +11,14 @@
 | 5 · Final CSV and Person 1 handoff | COMPLETED | Shared 22-column production schema, validator, CLI, staged import and copy-ready message. No message sent |
 | 6 · Local Git change set | COMPLETED | Reviewed scoped commits, ignore rules and diff. PR text and a portable Git bundle prepared. Push and merge remain outside this assignment |
 
+## Final scientific and Explorer checks
+
+Six production trajectories cover two propanol isomers with three independent-seed replicas per isomer. Each trajectory spans 3 ns, giving 18 ns of aggregate production. Seven of 16 extracted hydration descriptors enter classification. Each classifier achieved a reproducible but exploratory 100% accuracy on the same six held-out runs across three seed-pair folds. Generalisation to unseen molecules and simulation convergence have not been demonstrated. There has been no external experimental validation.
+
+Preserved the existing Molecule Explorer layout fix in `a2cb2e9`. The desktop list and details scroll independently. Selection returns the details to the viewer. Seven viewport checks passed. Only the Results & Provenance text changed in the subsequent scientific update.
+
+Separate archival copies correct 6 DCD terminal steps and 6 final PDB boxes. The original equilibration snapshots remain topology references only. The 265-file inventory, 180 checkpoints and 42 original manifest entries were checked. All 18,000 frames, 96 descriptor values, 14,400 displayed RDF points, PCA and grouped model outputs passed verification. Seven isolated metadata regression tests passed. See the [scientific metadata correction report](SCIENTIFIC_METADATA_CORRECTION_REPORT.md) and the standalone `SCIENTIFIC_ACCURACY_AUDIT.md` in the evidence package.
+
 ## What to review
 
 - [Run the application and tests](../README.md)
@@ -19,7 +27,7 @@
 - [Route evidence](ROUTE_TEST_REPORT.md) and [integration evidence](INTEGRATION_TEST_REPORT.md)
 - [Draft pull request](PULL_REQUEST.md)
 
-**Scientific scope.** The project already contained six production run folders distinct from the supplied seed-42 smoke archive. The final check validated all 42 file hashes against those local manifests and replayed the grouped evaluation. No trajectory was simulated or re-extracted. No measurements, model scores or existing release files were edited. The three models each classified six held-out trajectories correctly. This limited two-isomer experiment cannot establish performance on new species.
+**Scientific scope.** The project already contained six production run folders distinct from the supplied seed-42 smoke archive. The final check validated all 42 file hashes against those local manifests and replayed the grouped evaluation. No trajectory was simulated or re-extracted. The measured files, compact publication and model scores stayed byte-identical. The packaged software, reports and evidence have been refreshed. The three models each classified six held-out trajectories correctly. This limited two-isomer experiment cannot establish performance on new species.
 
 **Verification.** All 68 Python tests and 22 subtests, 17 frontend tests, TypeScript, production build, local proxy and Chrome suites passed. See the integration report for the 3Dmol build warnings, test-client deprecation and limitations of the browser checks.
 
@@ -45,7 +53,7 @@ Open [the lab](http://127.0.0.1:5173/) or [the API health check](http://127.0.0.
 
 ## Transfer and review
 
-The deliverables include an incremental Git bundle for repositories with baseline `818382a`, a plain source archive for reviewers without Git history, a diff summary and a separate evidence package. Screenshots, logs, dependencies and raw trajectories remain outside the commits. The source archive intentionally omits machine-specific virtual environments, installed packages, evidence, raw data and the unidentified untracked file.
+The deliverables include a self-contained Git bundle for the feature branch, a plain source archive for reviewers without Git history, a diff summary and a separate evidence package. Screenshots, logs, dependencies and raw trajectories remain outside the commits. The source archive intentionally omits machine-specific virtual environments, installed packages, evidence, raw data and the unidentified untracked file.
 
 To inspect a bundle placed in the current directory, run these commands in a separate checkout containing the baseline. They verify the bundle and fetch into a local review branch without changing the checked-out files.
 
@@ -55,4 +63,4 @@ git fetch .\Person-2.bundle refs/heads/feature/person2-software-completion:refs/
 git diff --stat 818382a..review/person2
 ```
 
-No remote credentials are required to inspect the bundle. Confirm team review and write access before any publication.
+No remote credentials are required to inspect the bundle. The connected GitHub account reported read access only. The draft targets `verification/production`. No remote feature branch or pull request was created. Confirm team review and write access before publication.
