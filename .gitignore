@@ -90,7 +90,6 @@ simulation/outputs/
 .DS_Store
 Thumbs.db
 
-*.tsbuildinfo
 .env*
 *.pem
 *.key
@@ -98,3 +97,14 @@ md-env/
 bin/micromamba
 mfl-*.zip
 summaries.zip
+
+# Local QA and staging
+.qa/
+playwright-report/
+test-results/
+*.bundle
+*.patch
+*.pfx
+*.p12
+.npmrc
+.pypirc

@@ -1,16 +1,17 @@
 import csv
 import logging
-
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException, Path as FastAPIPath, Query
+from fastapi import FastAPI, HTTPException, Query
+from fastapi import Path as FastAPIPath
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from backend.analysis import compare_hydration_data, load_hydration_data, research_seeds
-from backend.registry import MoleculeRegistry, SLUG_PATTERN
+from backend.publication import load_publication
+from backend.registry import SLUG_PATTERN, MoleculeRegistry
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 HYDRATION_DATA_PATH = PROJECT_ROOT / "data" / "hydration_features.csv"
@@ -173,73 +174,26 @@ def compare_molecules(
 
 @app.get("/benchmark")
 def benchmark():
-    import json
-
     path = HYDRATION_DATA_PATH.with_name("benchmark.json")
-    if not path.exists():
-        return {"runs": [], "stats": {}, "ml": None}
+    if not path.is_file():
+        return {"runs": [], "stats": {}, "ml": None, "ml_status": "missing"}
     try:
-        from backend.analysis import EXTENDED
-        from statistics import mean, stdev
-        from math import isclose
-
-        payload = json.loads(path.read_text(encoding="utf8"))
-        names = {"1-propanol", "2-propanol"}
-        data = load_hydration_data(HYDRATION_DATA_PATH, names)
-        runs = payload["runs"]
-        if (
-            len(runs) != 6
-            or len({r["sha256"] for r in runs}) != 6
-            or {(r["molecule"], r["seed"]) for r in runs}
-            != {(name, seed) for name in names for seed in (101, 202, 303)}
-        ):
-            raise ValueError("Incomplete benchmark")
-        with HYDRATION_DATA_PATH.open(encoding="utf8") as handle:
-            rows = {
-                (r["molecule_id"], int(r["seed"])): r for r in csv.DictReader(handle)
-            }
-        for r in runs:
-            key = r["molecule"], r["seed"]
-            row = rows[key]
-            if (
-                data[key[0], RESEARCH_PRESET, "simulation", key[1]][0] != "verified"
-                or row["provenance"] != "sha256:" + r["sha256"]
-                or len(r["rdf"]) != 200
-                or set(r["features"]) != set(EXTENDED[6:])
-                or r["provenance"]["status"] != "completed"
-                or r["provenance"]["seed"] != key[1]
-                or r["provenance"]["molecule_id"] != key[0]
-                or any(
-                    abs(b["r_angstrom"] - (i + 0.5) * 0.05) > 1e-4
-                    or min(
-                        b["g_polar_oxygen"], b["g_nonpolar_carbon"], b["g_heavy_total"]
-                    )
-                    < 0
-                    for i, b in enumerate(r["rdf"])
-                )
-                or any(float(row[k]) != v for k, v in r["features"].items())
-            ):
-                raise ValueError("Inconsistent results")
-        for m in names:
-            for k in EXTENDED[6:]:
-                vals = [r["features"][k] for r in runs if r["molecule"] == m]
-                stats = payload["stats"][m][k]
-                if not isclose(mean(vals), stats["mean"], abs_tol=1e-10) or not isclose(
-                    stdev(vals), stats["sd"], abs_tol=1e-10
-                ):
-                    raise ValueError("Summary mismatch")
-        if len(payload["ml"]["scores"]) != 3:
-            raise ValueError("Missing models")
-        for score in payload["ml"]["scores"]:
-            matrix = score["matrix"]
-            if sum(map(sum, matrix)) != 6 or not isclose(
-                (matrix[0][0] + matrix[1][1]) / 6, score["accuracy"]
-            ):
-                raise ValueError("Invalid evaluation")
-        json.dumps(payload, allow_nan=False)
-        return payload
-    except (OSError, KeyError, IndexError, TypeError, ValueError, csv.Error) as exc:
-        raise HTTPException(503, "Benchmark failed validation") from exc
+        return load_publication(HYDRATION_DATA_PATH, path, SIMULATION_CONFIG_PATH)
+    except FileNotFoundError as exc:
+        raise HTTPException(503, "Production CSV or protocol file missing.") from exc
+    except (
+        OSError,
+        KeyError,
+        IndexError,
+        TypeError,
+        ValueError,
+        ArithmeticError,
+        csv.Error,
+    ) as exc:
+        raise HTTPException(
+            503,
+            "Production data failed validation. Check the CSV and benchmark together.",
+        ) from exc
 
 
 @app.get("/molecules/{molecule_id}/structure")

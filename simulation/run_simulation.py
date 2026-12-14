@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+from export_metadata import finish_chunk, write_state_pdb
 from prepare_molecule import (
     DEFAULT_CONFIG_PATH,
     load_simulation_config,
@@ -249,18 +250,22 @@ def run_hydration_simulation(
 
             # Save equilibrated starting structure PDB for MDTraj topology
             equil_pdb_path = run_dir / "equilibrated.pdb"
-            equil_state = simulation.context.getState(getPositions=True, enforcePeriodicBox=True)
-            with equil_pdb_path.open("w", encoding="utf-8") as handle:
-                app.PDBFile.writeFile(
-                    simulation.topology, equil_state.getPositions(), handle
+            if not marker.exists():
+                equil_state = simulation.context.getState(getPositions=True, enforcePeriodicBox=True)
+                provenance["equilibrated_box_nm"] = write_state_pdb(
+                    app.PDBFile, simulation.topology, equil_state, equil_pdb_path, unit
                 )
 
             # Stage 6: Production MD
             dcd_path = run_dir / "production.dcd"
             state_csv_path = run_dir / "md_state.csv"
             done = 0
+            interval = preset["dcd_report_interval"]
+            first = preset["nvt_steps"] + preset["npt_steps"] + interval
             if marker.exists():
                 record = json.loads(marker.read_text())
+                if not equil_pdb_path.exists() or "equilibrated_box_nm" not in record["provenance"]:
+                    raise ValueError("Missing original equilibration metadata. Preserve this run and use its original runner.")
                 if record["key"] != key:
                     raise RuntimeError("Checkpoint inputs changed")
                 done = record["steps"]
@@ -286,6 +291,10 @@ def run_hydration_simulation(
                     simulation.reporters.clear()
                 dcd._out.close()
                 done += chunk
+                # Reopening DCDReporter combines a new starting step with the
+                # cumulative frame count. Save a consistent header for restart.
+                finish_chunk(dcd_path, first, interval, done // interval,
+                             sci["timestep_fs"], simulation.currentStep)
                 name = f"restart-{done}.chk"
                 simulation.saveCheckpoint(str(run_dir / name))
                 tmp = marker.with_suffix(".tmp")
@@ -298,15 +307,9 @@ def run_hydration_simulation(
                 print(molecule_id,seed,done,flush=True)
             final_pdb_path = run_dir / "final.pdb"
             final_state = simulation.context.getState(getPositions=True, enforcePeriodicBox=True)
-            with final_pdb_path.open("w", encoding="utf-8") as handle:
-                app.PDBFile.writeFile(
-                    simulation.topology, final_state.getPositions(), handle
-                )
-
-            box_vecs = final_state.getPeriodicBoxVectors(asNumpy=True).value_in_unit(
-                unit.nanometer
+            provenance["final_box_nm"] = write_state_pdb(
+                app.PDBFile, simulation.topology, final_state, final_pdb_path, unit
             )
-            provenance["final_box_nm"] = [float(box_vecs[0][0]), float(box_vecs[1][1]), float(box_vecs[2][2])]
             provenance["elapsed_seconds"] = round(time.time() - start_time, 2)
             provenance["completed_utc"] = datetime.now(timezone.utc).isoformat()
             provenance["outputs"] = {

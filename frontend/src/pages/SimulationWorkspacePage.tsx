@@ -8,7 +8,6 @@ import {
   Lock,
   Settings2,
 } from 'lucide-react'
-import { BackendStatusBanner } from '../components/BackendStatusBanner'
 import {
   Button,
   CategoryBadge,
@@ -19,7 +18,7 @@ import {
 import { useLabData } from '../context/LabDataContext'
 
 export function SimulationWorkspacePage() {
-  const { backendStatus, molecules, error, refresh } = useLabData()
+  const { molecules, loading } = useLabData()
 
   const [selectedId, setSelectedId] = useState('1-propanol')
   const [waterModel, setWaterModel] = useState('TIP3P')
@@ -27,6 +26,9 @@ export function SimulationWorkspacePage() {
   const [boxPaddingNm, setBoxPaddingNm] = useState('1.4')
   const [durationNs, setDurationNs] = useState('3.0')
 
+  const valid = [temperatureK, boxPaddingNm, durationNs].every(
+    (v) => Number.isFinite(Number(v)) && Number(v) > 0,
+  )
   const selectedMolecule =
     molecules.find((m) => m.id === selectedId) ?? molecules[0] ?? null
 
@@ -40,11 +42,6 @@ export function SimulationWorkspacePage() {
       />
 
       <Benchmark mode="runs" />
-      <BackendStatusBanner
-        backendStatus={backendStatus}
-        error={error}
-        onRetry={refresh}
-      />
 
       <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-5 items-start">
         {/* Molecule Selection & Protocol Form */}
@@ -73,7 +70,9 @@ export function SimulationWorkspacePage() {
                 className="w-full px-3 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
               >
                 {molecules.length === 0 ? (
-                  <option value="">Backend Offline</option>
+                  <option value="">
+                    {loading ? 'Loading registry…' : 'Registry unavailable'}
+                  </option>
                 ) : (
                   molecules.map((mol) => (
                     <option key={mol.id} value={mol.id}>
@@ -114,7 +113,9 @@ export function SimulationWorkspacePage() {
                 </label>
                 <input
                   id="sim-temp"
-                  type="text"
+                  type="number"
+                  min="0"
+                  step="any"
                   value={temperatureK}
                   onChange={(e) => setTemperatureK(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 font-mono-sci text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
@@ -130,7 +131,9 @@ export function SimulationWorkspacePage() {
                 </label>
                 <input
                   id="sim-box"
-                  type="text"
+                  type="number"
+                  min="0"
+                  step="any"
                   value={boxPaddingNm}
                   onChange={(e) => setBoxPaddingNm(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 font-mono-sci text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
@@ -146,7 +149,9 @@ export function SimulationWorkspacePage() {
                 </label>
                 <input
                   id="sim-duration"
-                  type="text"
+                  type="number"
+                  min="0"
+                  step="any"
                   value={durationNs}
                   onChange={(e) => setDurationNs(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 font-mono-sci text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
@@ -222,8 +227,17 @@ export function SimulationWorkspacePage() {
                   <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-900/50 border border-slate-800">
                     <Clock className="w-4 h-4 text-amber-300 shrink-0" />
                     <span className="text-slate-300">
-                      Planned configuration: {waterModel} · {temperatureK} K ·{' '}
-                      {boxPaddingNm} nm padding · {durationNs} ns
+                      {!valid ? (
+                        <span role="alert">
+                          Enter positive values for temperature, padding and
+                          duration.
+                        </span>
+                      ) : (
+                        <>
+                          Planned configuration · {waterModel} · {temperatureK}{' '}
+                          K · {boxPaddingNm} nm padding · {durationNs} ns
+                        </>
+                      )}
                     </span>
                   </div>
                 </div>

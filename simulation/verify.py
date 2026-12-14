@@ -4,9 +4,11 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+
+import mdtraj as md
 import numpy as np
 import pandas as pd
-import mdtraj as md
+from export_metadata import validate_export
 from extract_features import extract_features_from_trajectory
 
 
@@ -55,7 +57,8 @@ def verify(d):
     require(
         np.array_equal(states.iloc[:, 0], expected)
         and np.isfinite(states.values).all()
-        and np.allclose(states.iloc[:, 1], expected * 0.002),
+        and np.allclose(states.iloc[:, 1], expected * cfg["scientific_parameters"]["timestep_fs"] / 1000,
+                        rtol=0, atol=1e-6),
         "Invalid state history",
     )
     tr, top = d / "production.dcd", d / "equilibrated.pdb"
@@ -68,6 +71,7 @@ def verify(d):
         and (t.unitcell_lengths > 2).all(),
         "Invalid trajectory",
     )
+    validate_export(d, t, states, p)
     del t
     features = extract_features_from_trajectory(m, tr, top, meta, output_dir=d)
     json.dumps(features, allow_nan=False)

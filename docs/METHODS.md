@@ -16,6 +16,8 @@ Each molecule has three independent velocity, thermostat and barostat seeds (101
 
 ## Hydration fingerprint
 
+For the six archived runs, compute time from the first saved step and stride, and use each DCD frame’s own periodic cell. The [metadata correction report](SCIENTIFIC_METADATA_CORRECTION_REPORT.md) documents the corrected terminal steps and final snapshot cells in separate copies. The original equilibrated PDBs supply topology only. Their exact end-of-equilibration cells were not recorded.
+
 MDTraj uses the periodic unit cell stored in each DCD frame. The radial distribution g(r) is the shell density relative to bulk density. The analysis uses water O paired with the alcohol O, all carbons, or all heavy atoms. There are 200 bins over 0–1 nm at 0.005 nm spacing. Radius in the exported tables is in Å. Peak height is the global maximum of the binned curve. The post-peak minimum is the lowest bin within the next 40 bins including the peak. This heuristic is sensitive to noise. The mean of replicate peak heights can differ from the peak of the mean curve.
 
 First-shell water O lies within 0.35 nm of any solute heavy atom. The second shell spans distances above 0.35 through 0.55 nm. Polar waters are within 0.35 nm of the alcohol O. The nonpolar count is the remainder. Water and H-bond standard deviations inside each fingerprint describe frame variation.

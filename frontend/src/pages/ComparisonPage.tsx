@@ -1,8 +1,9 @@
-import { Benchmark, useBenchmark } from '../components/Benchmark'
+import { Benchmark } from '../components/Benchmark'
+import { useComparison, comparisonKeys } from '../api/useComparison'
+import { labels } from '../api/publication'
 import { useMemo, useState } from 'react'
 import { Check, GitCompare, Info } from 'lucide-react'
 
-import { BackendStatusBanner } from '../components/BackendStatusBanner'
 import {
   Button,
   CategoryBadge,
@@ -13,10 +14,14 @@ import {
 import { useLabData } from '../context/LabDataContext'
 
 export function ComparisonPage() {
-  const { data: benchmark } = useBenchmark()
-  const { backendStatus, molecules, compareStatus, error, refresh } =
-    useLabData()
-
+  const {
+    molecules,
+    benchmark,
+    lastSyncedAt,
+    refresh,
+    loading,
+    backendStatus,
+  } = useLabData()
   const [selectedIds, setSelectedIds] = useState<string[]>([
     '1-propanol',
     '2-propanol',
@@ -33,27 +38,57 @@ export function ComparisonPage() {
     [molecules, selectedIds],
   )
 
+  const ids = selectedMolecules.map((m) => m.id)
+  const comparison = useComparison(ids, lastSyncedAt)
+  const pair = ids.length === 2
+  const aligned =
+    benchmark &&
+    comparison?.status === 'success' &&
+    ids.every((m) =>
+      comparisonKeys.every((k) => {
+        const mean = benchmark.stats[m]?.[k]?.mean
+        const value = comparison.comparison?.[k]?.[m]
+        return (
+          Number.isFinite(mean) &&
+          value !== undefined &&
+          Math.abs(mean - value) < 1e-8
+        )
+      }),
+    )
+  const conflict =
+    comparison?.status === 'success' && !!benchmark?.runs.length && !aligned
+  const success = comparison?.status === 'success' && !!aligned
+  const message = loading
+    ? 'Loading registry…'
+    : backendStatus === 'offline'
+      ? 'Registry unavailable'
+      : !pair
+        ? 'Select exactly two molecules for hydration. You can compare more structures below.'
+        : !comparison
+          ? 'Loading comparison…'
+          : comparison.status === 'success' && !benchmark
+            ? 'Checking production results…'
+            : comparison.status === 'success' && !benchmark?.runs.length
+              ? 'The matching publication is unavailable.'
+              : conflict
+                ? 'The CSV means and benchmark disagree. Refresh after updating both files.'
+                : (comparison.message ??
+                  (success
+                    ? 'Mean values across all required production seeds.'
+                    : 'No matching results.'))
   return (
     <div className="space-y-6 pb-8">
       <SectionHeader
         eyebrow="Multi-Molecule Workspace · GET /compare"
         title="Molecular Comparison"
-        description="Select multiple molecules or isomer pairs to inspect structural metadata side-by-side and prepare hydration fingerprint comparisons."
+        description="Compare structures side by side. Select a pair with measured results to compare hydration fingerprints."
         actions={
-          <StatusBadge
-            tone={compareStatus?.status === 'success' ? 'online' : 'warning'}
-          >
-            {compareStatus?.status === 'success'
+          <StatusBadge tone={success ? 'online' : 'warning'}>
+            {success
               ? 'Hydration Data Loaded'
-              : 'Simulation Data Not Available'}
+              : 'Hydration pending or unavailable'}
           </StatusBadge>
         }
-      />
-
-      <BackendStatusBanner
-        backendStatus={backendStatus}
-        error={error}
-        onRetry={refresh}
       />
 
       {/* Preset Isomer Pairs + Multi-Select Chips */}
@@ -106,6 +141,7 @@ export function ComparisonPage() {
                 <button
                   key={mol.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => toggleMolecule(mol.id)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
                     active
@@ -125,29 +161,52 @@ export function ComparisonPage() {
         )}
       </GlassCard>
 
-      {/* Live /compare Backend Status */}
-      <GlassCard className="p-4 border border-cyan-400/20 flex items-start gap-3">
-        <Info className="w-4 h-4 text-cyan-300 shrink-0 mt-0.5" />
-        <div className="space-y-1 text-xs">
-          <div className="font-semibold text-slate-100">
-            Live Backend Hydration Comparison Status (
-            <code className="font-mono-sci text-cyan-300">GET /compare</code>)
-          </div>
-          <p className="text-slate-400 leading-relaxed">
-            Backend response:{' '}
-            <code className="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 font-mono-sci">
-              {compareStatus
-                ? `${compareStatus.status}: ${compareStatus.message ?? 'Ready'}`
-                : 'Backend offline or not yet queried'}
-            </code>
-            . Results require validated rows in{' '}
-            <code className="font-mono-sci text-slate-300">
-              data/hydration_features.csv
-            </code>{' '}
-            .
-          </p>
+      <section className="lab-card">
+        <div className="flex items-center gap-2">
+          <Info className="w-4 h-4 text-cyan-300" />
+          <h2>Pair comparison</h2>
         </div>
-      </GlassCard>
+        <p
+          role={comparison?.status === 'error' || conflict ? 'alert' : 'status'}
+        >
+          {message}
+        </p>
+        {(conflict || comparison?.status === 'error') && (
+          <button className="lab-action" onClick={refresh}>
+            Retry comparison
+          </button>
+        )}
+        {success && (
+          <div className="overflow-auto">
+            <table className="stacked w-full text-left whitespace-nowrap">
+              <thead>
+                <tr>
+                  <th>Trajectory mean</th>
+                  {ids.map((id) => (
+                    <th key={id}>{id}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {comparisonKeys.map((k) => (
+                  <tr className="border-t border-slate-800" key={k}>
+                    <td className="py-2 pr-4">{labels[k]}</td>
+                    {ids.map((id) => (
+                      <td
+                        key={id}
+                        data-label={id}
+                        className="pr-3 text-cyan-200 font-mono-sci"
+                      >
+                        {comparison.comparison?.[k][id].toFixed(4)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       {/* Real Side-by-Side Registry Metadata Table */}
       <GlassCard className="p-5 space-y-4 overflow-x-auto">
@@ -156,7 +215,9 @@ export function ComparisonPage() {
             <GitCompare className="w-4 h-4 text-cyan-400" />
             <span>Verified Structural &amp; Registry Comparison</span>
           </h2>
-          <StatusBadge tone="online">Live Registry Metadata</StatusBadge>
+          {backendStatus === 'online' && (
+            <StatusBadge tone="online">Live Registry Metadata</StatusBadge>
+          )}
         </div>
 
         {selectedMolecules.length < 2 ? (
@@ -165,7 +226,7 @@ export function ComparisonPage() {
             by side.
           </div>
         ) : (
-          <table className="w-full text-left text-xs border-collapse min-w-[540px]">
+          <table className="stacked w-full text-left text-xs border-collapse min-w-[540px]">
             <thead>
               <tr className="border-b border-slate-800 text-slate-400 font-mono-sci">
                 <th className="py-2.5 pr-4">Molecule</th>
@@ -179,22 +240,40 @@ export function ComparisonPage() {
             <tbody className="divide-y divide-slate-800/70">
               {selectedMolecules.map((mol) => (
                 <tr key={mol.id} className="hover:bg-white/[0.02]">
-                  <td className="py-3 pr-4 font-semibold text-slate-100">
+                  <td
+                    data-label=""
+                    className="py-3 pr-4 font-semibold text-slate-100"
+                  >
                     {mol.name}
                   </td>
-                  <td className="py-3 px-3">
+                  <td data-label="Category" className="py-3 px-3">
                     <CategoryBadge categoryId={mol.category} />
                   </td>
-                  <td className="py-3 px-3 font-mono-sci text-cyan-300">
+                  <td
+                    data-label="Formula"
+                    className="py-3 px-3 font-mono-sci text-cyan-300"
+                  >
                     {mol.formula}
                   </td>
-                  <td className="py-3 px-3 font-mono-sci text-teal-300">
+                  <td
+                    data-label="MW (g/mol)"
+                    className="py-3 px-3 font-mono-sci text-teal-300"
+                  >
                     {mol.molecular_weight.toFixed(2)}
                   </td>
-                  <td className="py-3 px-3 font-mono-sci text-amber-300">
-                    {benchmark?.stats[mol.id] ? '3 runs' : 'Unavailable'}
+                  <td
+                    data-label="Hydration results"
+                    className="py-3 px-3 font-mono-sci text-amber-300"
+                  >
+                    {benchmark?.stats[mol.id]
+                      ? benchmark.runs.filter((r) => r.molecule === mol.id)
+                          .length + ' runs'
+                      : 'Unavailable'}
                   </td>
-                  <td className="py-3 pl-3 font-mono-sci text-slate-300">
+                  <td
+                    data-label="Canonical SMILES"
+                    className="py-3 pl-3 font-mono-sci text-slate-300"
+                  >
                     {mol.smiles}
                   </td>
                 </tr>
@@ -204,7 +283,7 @@ export function ComparisonPage() {
         )}
       </GlassCard>
 
-      <Benchmark ids={selectedIds} />
+      {comparison?.status === 'success' && !conflict && <Benchmark ids={ids} />}
     </div>
   )
 }

@@ -1,11 +1,9 @@
-import { Benchmark, useBenchmark } from '../components/Benchmark'
+import { Benchmark } from '../components/Benchmark'
 import {
   Activity,
   ArrowRight,
   Atom,
   BrainCircuit,
-  CheckCircle2,
-  Clock,
   Droplets,
   FileCode2,
   GitCompare,
@@ -14,52 +12,16 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-import { BackendStatusBanner } from '../components/BackendStatusBanner'
 import {
   Button,
   CategoryBadge,
   GlassCard,
   MetricCard,
   SectionHeader,
-  StatusBadge,
 } from '../components/ui'
 import { useLabData } from '../context/LabDataContext'
 
-const PROJECT_ACTIVITY = [
-  {
-    id: 'act-3',
-    title: 'React workspace connected',
-    detail: '7-module scientific React UI wired to FastAPI registry endpoints.',
-    tag: 'Completed',
-    done: true,
-  },
-  {
-    id: 'act-2',
-    title: 'Checkpoint 3d66481 · Multi-Molecule Registry',
-    detail:
-      '13 PubChem-verified molecules across 5 chemical categories in data/molecules.json.',
-    tag: 'Completed',
-    done: true,
-  },
-  {
-    id: 'act-1',
-    title: 'Checkpoint 778d30f · Initial Lab Snapshot',
-    detail:
-      'Preserved 1-propanol.sdf & 2-propanol.sdf structures and FastAPI prototype.',
-    tag: 'Completed',
-    done: true,
-  },
-  {
-    id: 'act-4',
-    title: 'Phase 3 · OpenMM Hydration MD Simulations',
-    detail: 'See the simulation workspace for validated run records.',
-    tag: 'Completed',
-    done: true,
-  },
-]
-
 export function DashboardPage() {
-  const { data: benchmark } = useBenchmark()
   const {
     backendStatus,
     health,
@@ -67,7 +29,7 @@ export function DashboardPage() {
     categories,
 
     loading,
-    error,
+    benchmark,
     lastSyncedAt,
     refresh,
   } = useLabData()
@@ -106,12 +68,6 @@ export function DashboardPage() {
         }
       />
 
-      <BackendStatusBanner
-        backendStatus={backendStatus}
-        error={error}
-        onRetry={refresh}
-      />
-
       {/* Live KPI Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <MetricCard
@@ -138,7 +94,7 @@ export function DashboardPage() {
                 : 'Offline'
           }
           unit={backendStatus === 'online' ? 'classes' : undefined}
-          hint="Alcohols, organic acids, pharmaceuticals, sugars, amino acids."
+          hint="Distinct chemical categories in the registry."
           icon={<Layers className="w-4 h-4" />}
           accent="teal"
         />
@@ -146,7 +102,7 @@ export function DashboardPage() {
           label="3D Structure Files"
           value={backendStatus === 'online' ? structureReadyCount : '—'}
           unit="SDF files"
-          hint="Existing 3D structures in simulation/ (1-propanol & 2-propanol)."
+          hint="Registry entries with local SDF coordinates."
           icon={<FileCode2 className="w-4 h-4" />}
           accent="violet"
         />
@@ -154,7 +110,7 @@ export function DashboardPage() {
           label="Completed MD Runs"
           value={benchmark?.runs.length ?? '—'}
           unit="trajectories"
-          hint="Verified 3 ns production trajectories."
+          hint="Trajectories in the validated publication."
           icon={<Activity className="w-4 h-4" />}
           accent="amber"
         />
@@ -221,37 +177,30 @@ export function DashboardPage() {
         </GlassCard>
 
         <GlassCard className="p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold text-slate-100">
-              Recent Research Activity
-            </h2>
-            <StatusBadge tone="info">Project Log</StatusBadge>
-          </div>
-
-          <div className="space-y-3">
-            {PROJECT_ACTIVITY.map((item) => (
+          <h2 className="text-lg font-semibold">Publication status</h2>
+          <p className="text-sm text-slate-400">
+            Measurements cover molecules with validated production records.
+          </p>
+          {benchmark &&
+            Object.keys(benchmark.stats).map((m) => (
               <div
-                key={item.id}
-                className="flex items-start gap-3 p-3 rounded-xl bg-slate-900/50 border border-slate-800/80"
+                key={m}
+                className="flex justify-between text-sm border-t border-slate-800 pt-3"
               >
-                {item.done ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                ) : (
-                  <Clock className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-                )}
-                <div className="space-y-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-semibold text-slate-100">
-                      {item.title}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-400 leading-relaxed">
-                    {item.detail}
-                  </p>
-                </div>
+                <span>{m}</span>
+                <span className="text-teal-300">
+                  {benchmark.runs.filter((r) => r.molecule === m).length} runs
+                </span>
               </div>
             ))}
-          </div>
+          <p className="text-sm">
+            ML evaluation ·{' '}
+            {benchmark?.ml_status ??
+              (loading ? 'Loading' : 'See benchmark status')}
+          </p>
+          <Link className="lab-action" to="/results">
+            Inspect results →
+          </Link>
         </GlassCard>
       </div>
 

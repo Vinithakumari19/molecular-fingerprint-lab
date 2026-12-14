@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
@@ -22,6 +22,9 @@ export function AppShell({
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [location.pathname])
   const activeItem =
     NAV_ITEMS.find((item) => item.to === location.pathname) ?? NAV_ITEMS[0]
 
@@ -42,14 +45,14 @@ export function AppShell({
         : 'Checking API...'
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between p-4 gap-6">
+    <div className="flex min-h-full flex-col justify-between p-4 gap-6">
       <div className="space-y-6">
         <NavLink
           to="/"
           onClick={() => setMobileOpen(false)}
           className="block rounded-xl p-1.5 transition hover:bg-white/[0.03]"
         >
-          <BrandLogo size="md" showWordmark showTagline />
+          <BrandLogo size="md" showWordmark />
         </NavLink>
 
         <nav aria-label="Primary Navigation" className="space-y-5">
@@ -97,7 +100,7 @@ export function AppShell({
       </div>
 
       <div className="glass-panel rounded-xl p-3.5 space-y-2">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap gap-2 items-center justify-between">
           <span className="text-[11px] font-mono-sci uppercase tracking-wider text-slate-400">
             Backend Link
           </span>
@@ -117,7 +120,7 @@ export function AppShell({
       <div className="pointer-events-none fixed inset-0 bg-lab-grid opacity-70" />
 
       {/* Desktop persistent sidebar */}
-      <aside className="hidden lg:block w-[272px] shrink-0 border-r border-slate-800/80 bg-[#050b1b]/85 backdrop-blur-xl sticky top-0 h-screen z-20">
+      <aside className="hidden lg:block overflow-y-auto w-[272px] shrink-0 border-r border-slate-800/80 bg-[#050b1b]/85 backdrop-blur-xl sticky top-0 h-screen z-20">
         {sidebarContent}
       </aside>
 
@@ -137,7 +140,7 @@ export function AppShell({
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-              className="fixed inset-y-0 left-0 w-[272px] bg-[#050b1b] border-r border-slate-800 z-50 lg:hidden"
+              className="fixed inset-y-0 overflow-y-auto left-0 w-[272px] bg-[#050b1b] border-r border-slate-800 z-50 lg:hidden"
             >
               <div className="flex justify-end p-2">
                 <button
@@ -171,14 +174,21 @@ export function AppShell({
               <div className="flex items-center gap-2 text-xs font-mono-sci text-slate-400 truncate">
                 <span className="text-cyan-400">MFLAB</span>
                 <span>/</span>
-                <span className="text-slate-200 truncate">{activeItem.label}</span>
+                <span className="text-slate-200 truncate">
+                  {activeItem.label}
+                </span>
               </div>
             </div>
 
             <div className="flex items-center gap-2.5">
-              <StatusBadge tone="violet">Hydration Research Platform</StatusBadge>
+              <StatusBadge className="max-md:hidden!" tone="violet">
+                Hydration Research Platform
+              </StatusBadge>
               <div className="hidden sm:block">
-                <StatusBadge tone={statusTone} pulse={backendStatus === 'online'}>
+                <StatusBadge
+                  tone={statusTone}
+                  pulse={backendStatus === 'online'}
+                >
                   {statusLabel}
                 </StatusBadge>
               </div>

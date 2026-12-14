@@ -7,7 +7,8 @@
 3. On Simulation Workspace, expand a verified run. Match its SHA-256 digest and seed with the CSV and raw manifest. Show the parameter planner separately. Editing the planner does not launch cloud jobs.
 4. In Hydration Analysis, switch the oxygen radial distribution to carbon and compare one seed to the mean. Read the table in physical units. Choose methanol to demonstrate the unavailable-data state.
 5. Select the two propanols on Molecular Comparison. Compare the hydroxyl location and shell occupancy. Other selections retain registry metadata without invented fingerprints.
-6. Open Machine Learning Lab. Explain how four training trajectories predict a held-out pair. Each matrix sums to six. The PCA uses the full dataset and is descriptive. Finish with the limitations in RESULTS.md.
+6. Open Results & Provenance. Check a descriptor at each seed, compare the means and expand a DCD digest.
+7. Open Machine Learning Lab. Explain how four training trajectories predict a held-out pair. Each matrix sums to six. The PCA uses the full dataset and is descriptive. Finish with the limitations in RESULTS.md.
 
 ## Deployment boundary
 
@@ -19,7 +20,7 @@ Before release, verify the backend health and benchmark responses, deep links, W
 
 ## Repository handoff
 
-The source was the local checkout of Vinithakumari19/molecular-fingerprint-lab at e38971c on feature/hydration-analysis. The inspected remote main was 0334c21 and was an ancestor of the source. This working branch is verification/production. Fetch again and review changes against current main and your team branch before proposing a pull request. Do not force-push. Review the staged paths and keep simulation/outputs ignored. No remote publication is required for the demonstration.
+The source was the local checkout of Vinithakumari19/molecular-fingerprint-lab at e38971c on feature/hydration-analysis. The inspected remote main was 0334c21 and was an ancestor of the source. Person 2 branched from verification/production at 818382a. See [the local change set](PERSON_2_COMPLETION_REPORT.md). Fetch again and review changes against current main and your team branch before proposing a pull request. Do not force-push. Review the staged paths and keep simulation/outputs ignored. No remote publication is required for the demonstration.
 
 ## Archive layout
 
