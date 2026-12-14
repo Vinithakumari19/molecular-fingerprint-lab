@@ -5,24 +5,10 @@ import json
 import math
 from statistics import mean
 
-FEATURES = ("water_count", "hydrogen_bonds", "rdf_peak")
-COLUMNS = ("molecule_id", "seed", "preset", "source", "status", "provenance", *FEATURES)
-EXTENDED = (
-    *COLUMNS,
-    "rdf_peak_r_angstrom",
-    "hbond_residence_ps",
-    "dipole_cos_theta_shell1",
-    "tetrahedral_order_q_shell1",
-    "shell1_polar_waters",
-    "shell1_nonpolar_waters",
-    "shell2_waters",
-    "rdf_carbon_peak",
-    "hbonds_donor",
-    "hbonds_acceptor",
-    "water_count_std",
-    "hbonds_std",
-    "rdf_min1_r_angstrom",
-)
+from backend.schema import EXTENDED, IDENTITY, ML_FEATURES, PRESET, validate_csv
+
+FEATURES = ML_FEATURES[:3]
+COLUMNS = IDENTITY + FEATURES
 SOURCES = {"sample", "simulation"}
 STATUSES = {"not_run", "failed", "completed", "verified"}
 
@@ -32,7 +18,15 @@ def load_hydration_data(file_path, molecule_ids):
     results = {}
     with open(file_path, encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle, strict=True)
-        if reader.fieldnames not in (list(COLUMNS), list(EXTENDED)):
+        if reader.fieldnames == list(EXTENDED):
+            records = validate_csv(file_path)
+            if not all(m in molecule_ids for m, _ in records):
+                raise ValueError("Unknown molecule in production CSV")
+            return {
+                (m, PRESET, "simulation", seed): ("verified", record["features"])
+                for (m, seed), record in records.items()
+            }
+        if reader.fieldnames != list(COLUMNS):
             raise ValueError("Unexpected hydration CSV header.")
         for row in reader:
             try:
@@ -74,18 +68,6 @@ def load_hydration_data(file_path, molecule_ids):
                     raise ValueError(
                         "Verified rows require simulation provenance and every feature."
                     )
-                for field in reader.fieldnames[len(COLUMNS) :]:
-                    val = float(row[field])
-                    low, high = {
-                        "dipole_cos_theta_shell1": (-1, 1),
-                        "tetrahedral_order_q_shell1": (-3, 1),
-                    }.get(field, (0, math.inf))
-                    if (
-                        not math.isfinite(val)
-                        or not low <= val <= high
-                        or status != "verified"
-                    ):
-                        raise ValueError("Invalid extended feature")
                 key = (molecule, preset, source, seed)
                 if key in results:
                     raise ValueError("Duplicate molecule, preset, source and seed.")
@@ -103,7 +85,7 @@ def research_seeds(config_path, preset):
         config = json.load(handle)
     presets = config.get("presets") if isinstance(config, dict) else None
     definition = presets.get(preset) if isinstance(presets, dict) else None
-    if not isinstance(definition, dict):
+    if not isinstance(definition, dict) or not definition:
         raise ValueError("Research preset is missing or invalid.")
     seeds = definition.get("replicate_seeds", [])
     if (
