@@ -57,8 +57,17 @@ export function ResultsPanel({ data }: { data: Results }) {
       <section className="lab-card">
         <h2>Trajectory provenance</h2>
         <p>
-          Each row represents one independent run. Expand a digest to inspect
-          the SHA-256 reference for its production DCD.
+          Six production trajectories cover two propanol isomers, with three
+          independent seeds per isomer. Each trajectory spans 3 ns, for 18 ns
+          of aggregate production. We extracted 16 hydration descriptors per
+          trajectory and used seven for classification.
+        </p>
+        <p>
+          {data.ml_status === 'verified' &&
+            data.ml?.scores.every((score) => score.accuracy === 1) &&
+            'Each classifier achieved 100% accuracy on six held-out predictions. This result is reproducible but exploratory. '}
+          Generalisation to unseen molecules and simulation convergence have
+          not been demonstrated. No external experimental validation was performed.
         </p>
         <div className="overflow-auto">
           <table className="stacked w-full text-left min-w-[510px]">
@@ -97,9 +106,10 @@ export function ResultsPanel({ data }: { data: Results }) {
           </table>
         </div>
         <p className="text-xs text-slate-400">
-          The API checks the published fingerprints against the CSV, protocol
-          and summary statistics. Raw file checks run separately during import.
-          Only completed research runs qualify.
+          Expand a SHA-256 digest to identify the original production DCD.
+          Separate archival copies correct the DCD terminal step and the final
+          PDB box dimensions. Coordinates, per-frame cells and published results
+          are unchanged.
         </p>
       </section>
       <div className="flex flex-wrap gap-3">
