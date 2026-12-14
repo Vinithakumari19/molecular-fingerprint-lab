@@ -6,9 +6,10 @@ import type {
   MoleculesResponse,
 } from '../types/chemistry'
 
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ?? '/api'
-).replace(/\/$/, '')
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '/api').replace(
+  /\/$/,
+  '',
+)
 
 export class ApiError extends Error {
   status: number
@@ -20,40 +21,41 @@ export class ApiError extends Error {
   }
 }
 
-export async function requestJson<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const url = `${API_BASE_URL}${path}`
-  let response: Response
-
+export async function requestJson<T>(
+  path: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  const deadline = AbortSignal.timeout(15000)
   try {
-    response = await fetch(url, {
-      method: 'GET',
+    const response = await fetch(API_BASE_URL + path, {
       headers: { Accept: 'application/json' },
-      signal,
+      signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
     })
-  } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError') {
+    const body: unknown = await response.json().catch((err) => {
+      if (!response.ok) return null
       throw err
+    })
+    if (!response.ok) {
+      const detail = (body as { detail?: unknown } | null)?.detail
+      throw new ApiError(
+        typeof detail === 'string'
+          ? detail
+          : 'Request failed (HTTP ' + response.status + ').',
+        response.status,
+      )
     }
-    throw new ApiError(
-      'Unable to reach the FastAPI backend. Ensure uvicorn is running on port 8000.',
-      0,
-    )
+    return body as T
+  } catch (err) {
+    if (signal?.aborted || err instanceof ApiError) throw err
+    if (deadline.aborted)
+      throw new ApiError(
+        'The API timed out after 15 seconds. Please retry.',
+        408,
+      )
+    if (err instanceof SyntaxError)
+      throw new ApiError('The API returned invalid JSON.', 502)
+    throw new ApiError('Could not reach the API on port 8000.', 0)
   }
-
-  if (!response.ok) {
-    let detail = `Request failed with status ${response.status}`
-    try {
-      const errBody = (await response.json()) as { detail?: string }
-      if (errBody?.detail) {
-        detail = errBody.detail
-      }
-    } catch {
-      // Ignore JSON parse failures on non-JSON error responses
-    }
-    throw new ApiError(detail, response.status)
-  }
-
-  return (await response.json()) as T
 }
 
 export const labApi = {
@@ -79,7 +81,10 @@ export const labApi = {
     )
   },
 
-  getMolecule(moleculeId: string, signal?: AbortSignal): Promise<MoleculeRecord> {
+  getMolecule(
+    moleculeId: string,
+    signal?: AbortSignal,
+  ): Promise<MoleculeRecord> {
     return requestJson<MoleculeRecord>(
       `/molecules/${encodeURIComponent(moleculeId)}`,
       signal,
@@ -90,7 +95,14 @@ export const labApi = {
     return requestJson<CategoriesResponse>('/categories', signal)
   },
 
-  getComparison(signal?: AbortSignal): Promise<CompareResponse> {
-    return requestJson<CompareResponse>('/compare', signal)
+  getComparison(
+    a: string,
+    b: string,
+    signal?: AbortSignal,
+  ): Promise<CompareResponse> {
+    return requestJson<CompareResponse>(
+      '/compare?' + new URLSearchParams({ molecule_a: a, molecule_b: b }),
+      signal,
+    )
   },
 }

@@ -40,7 +40,7 @@ const RESEARCH_STAGES = [
     title: 'Hydration Fingerprints',
     status: 'Analysis UI Ready',
     description:
-      'Extract radial distribution functions g(r), hydration-shell occupancy, hydrogen-bond lifetimes, and dipole orientation.',
+      'Extract radial distribution functions g(r), hydration-shell occupancy, intermittent H-bond correlations, and dipole orientation.',
     icon: Droplets,
     to: '/hydration',
     accent: 'text-sky-300 border-sky-400/25 bg-sky-500/10',
@@ -50,7 +50,7 @@ const RESEARCH_STAGES = [
     title: 'ML Classification & Discovery',
     status: 'Lab UI Ready',
     description:
-      'Train models to test whether water-shell signatures distinguish molecules and structural isomers.',
+      'Review grouped predictions to test whether water-shell signatures distinguish molecules and structural isomers.',
     icon: BrainCircuit,
     to: '/ml-lab',
     accent: 'text-violet-300 border-violet-400/25 bg-violet-500/10',
@@ -157,7 +157,9 @@ export function LandingPage() {
                 <div className="rounded-xl bg-slate-900/75 border border-slate-800 p-2">
                   <div className="text-slate-400">Categories</div>
                   <div className="text-violet-300 font-semibold mt-0.5">
-                    {health ? `${health.categories_count} Active` : '5 Planned'}
+                    {health
+                      ? `${health.categories_count} Active`
+                      : 'Unavailable'}
                   </div>
                 </div>
               </div>
@@ -195,7 +197,7 @@ export function LandingPage() {
               Platform Honesty
             </div>
             <h3 className="font-display text-lg font-semibold text-slate-100">
-              Zero Fabricated Science
+              Data provenance
             </h3>
             <p className="text-xs text-slate-400 leading-relaxed">
               FastAPI serves the molecule registry and verified trajectory

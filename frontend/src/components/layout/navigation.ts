@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import {
   Activity,
+  FileChartColumn,
   Atom,
   BrainCircuit,
   Droplets,
@@ -61,6 +62,13 @@ export const NAV_ITEMS: NavItem[] = [
     shortLabel: 'Compare',
     group: 'Analysis & ML',
     icon: GitCompare,
+  },
+  {
+    to: '/results',
+    label: 'Results & Provenance',
+    shortLabel: 'Results',
+    group: 'Analysis & ML',
+    icon: FileChartColumn,
   },
   {
     to: '/ml-lab',

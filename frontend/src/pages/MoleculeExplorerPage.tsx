@@ -10,7 +10,6 @@ import {
   Search,
   X,
 } from 'lucide-react'
-import { BackendStatusBanner } from '../components/BackendStatusBanner'
 import { MoleculeViewer3D } from '../components/MoleculeViewer3D'
 import {
   Button,
@@ -22,8 +21,7 @@ import {
 import { useLabData } from '../context/LabDataContext'
 
 export function MoleculeExplorerPage() {
-  const { backendStatus, molecules, categories, loading, error, refresh } =
-    useLabData()
+  const { backendStatus, molecules, categories, loading } = useLabData()
   const [searchParams, setSearchParams] = useSearchParams()
 
   const activeCategory = searchParams.get('category') ?? 'all'
@@ -96,7 +94,7 @@ export function MoleculeExplorerPage() {
       <SectionHeader
         eyebrow="Live Registry · GET /molecules"
         title="Molecule Explorer"
-        description="Browse, search, and inspect the 13 registered molecules directly from the FastAPI backend registry."
+        description="Browse, search, and inspect the registered molecules directly from the FastAPI backend registry."
         actions={
           <StatusBadge
             tone={backendStatus === 'online' ? 'online' : 'warning'}
@@ -104,15 +102,11 @@ export function MoleculeExplorerPage() {
           >
             {backendStatus === 'online'
               ? `${filteredMolecules.length} of ${molecules.length} Shown`
-              : 'Registry Offline'}
+              : loading
+                ? 'Loading registry…'
+                : 'Registry Offline'}
           </StatusBadge>
         }
-      />
-
-      <BackendStatusBanner
-        backendStatus={backendStatus}
-        error={error}
-        onRetry={refresh}
       />
 
       {/* Search & Category Controls */}
@@ -200,13 +194,14 @@ export function MoleculeExplorerPage() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-5 items-start">
           {/* Catalogue List */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
             {filteredMolecules.map((mol) => {
               const isSelected = mol.id === selectedMolecule?.id
               return (
                 <button
                   key={mol.id}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => setSelectedId(mol.id)}
                   className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${
                     isSelected
@@ -214,7 +209,7 @@ export function MoleculeExplorerPage() {
                       : 'glass-panel hover:border-cyan-400/25'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-2 mb-2">
+                  <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
                     <div className="min-w-0">
                       <div className="font-display text-base font-semibold text-slate-50 truncate">
                         {mol.name}
