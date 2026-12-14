@@ -1,0 +1,17 @@
+# Pip/uv dependency specification tested on Python 3.12 (Windows x86_64).
+# NOTE: AmberTools (required for AM1-BCC charge assignment via OpenFF Toolkit)
+# is distributed via conda-forge for Linux/macOS only (not available as a PyPI
+# wheel or win-64 conda package). Use simulation/environment.yml on Linux,
+# WSL2 Ubuntu, macOS, or Google Colab for full AM1-BCC execution.
+openmm==8.6.1
+openff-toolkit==0.19.1
+openff-interchange==0.5.5.post1
+openff-forcefields==2026.11.0.post1
+mdtraj==1.11.2
+rdkit==2026.9.3
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+matplotlib==3.11.2
+pytest==9.2.0
+nbformat==5.11.1

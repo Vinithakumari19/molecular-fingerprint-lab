@@ -1,19 +1,22 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "project": "Molecular Fingerprint Lab — Phase 3 Benchmark",
   "environment": {
-    "recommended_platform": "Google Colab (Linux x86_64) via condacolab + mamba",
+    "recommended_platform": "Linux x86_64 / WSL2 Ubuntu / Google Colab via conda-forge (AmberTools required for AM1-BCC)",
+    "local_pip_environment_tested": "Windows x86_64 CPython 3.12.14 via uv (structure, config, OpenFF Sage 2.1.0, TIP3P/OpenMM, MDTraj; AM1-BCC blocked without AmberTools)",
     "pinned_packages": {
       "python": ">=3.10,<3.13",
-      "openmm": ">=8.1,<8.3",
-      "openff-toolkit": ">=0.15,<0.17",
-      "openff-interchange": ">=0.3.20,<0.5",
-      "openff-forcefields": ">=2.1.0,<2.2.0",
+      "openmm": ">=8.1,<8.7",
+      "openff-toolkit": ">=0.15",
+      "openff-interchange": ">=0.3.20",
+      "openff-forcefields": ">=2.1.0",
       "ambertools": ">=23.6",
       "mdtraj": ">=1.9.9",
       "rdkit": ">=2023.9",
       "numpy": ">=1.26,<3.0",
-      "pandas": ">=2.1"
+      "scipy": ">=1.11",
+      "pandas": ">=2.1",
+      "matplotlib": ">=3.8"
     }
   },
   "scientific_parameters": {
@@ -26,11 +29,27 @@
     "pressure_bar": 1.0,
     "periodic_boundary_conditions": true,
     "electrostatics": "PME",
-    "nonbonded_cutoff_nm": 1.0,
+    "nonbonded_cutoff_nm": 0.9,
+    "vdw_switch_width_nm": 0.1,
+    "long_range_dispersion_correction": true,
     "timestep_fs": 2.0,
     "constraints": "HBonds",
+    "integrator": "LangevinMiddleIntegrator",
+    "barostat": "MonteCarloBarostat",
     "langevin_friction_per_ps": 1.0,
-    "barostat_frequency_steps": 25
+    "barostat_frequency_steps": 25,
+    "parameter_justification": {
+      "scientifically_established": [
+        "OpenFF Sage 2.1.0 (openff-2.1.0.offxml) with AM1-BCC partial charges and rigid TIP3P water is the official parameterization protocol for Sage 2.1.0 condensed-phase benchmarks.",
+        "0.9 nm nonbonded cutoff with 0.1 nm switching width, PME electrostatics, and analytical long-range dispersion correction match openff-2.1.0.offxml defaults.",
+        "2.0 fs timestep with HBonds constraints and rigid SETTLE TIP3P geometry under LangevinMiddleIntegrator (1.0 ps^-1 friction) at 298.15 K and 1.0 bar is standard for small-molecule hydration."
+      ],
+      "requires_further_validation": [
+        "3 ns production duration across 3 seeds (101, 202, 303) must be checked for RDF, hydration-shell, and H-bond autocorrelation convergence.",
+        "TIP3P overestimates bulk water self-diffusion relative to experiment; absolute residence times should be interpreted comparatively across isomers rather than as exact experimental rates.",
+        "Box size convergence (1.4 nm half-padding) should be verified against finite-size effects on hydration thermodynamics if needed."
+      ]
+    }
   },
   "molecules": {
     "1-propanol": {
@@ -39,7 +58,10 @@
       "expected_formula": "C3H8O",
       "expected_smiles": "CCCO",
       "expected_atom_count": 12,
-      "expected_hydrogen_count": 8
+      "expected_hydrogen_count": 8,
+      "expected_formal_charge": 0,
+      "expected_bond_count": 11,
+      "alcohol_class": "primary"
     },
     "2-propanol": {
       "name": "2-Propanol",
@@ -47,7 +69,10 @@
       "expected_formula": "C3H8O",
       "expected_smiles": "CC(C)O",
       "expected_atom_count": 12,
-      "expected_hydrogen_count": 8
+      "expected_hydrogen_count": 8,
+      "expected_formal_charge": 0,
+      "expected_bond_count": 11,
+      "alcohol_class": "secondary"
     }
   },
   "presets": {
@@ -55,6 +80,9 @@
       "description": "Short pipeline verification run ONLY. Not scientifically sufficient for research conclusions.",
       "is_production_scientific_data": false,
       "box_padding_nm": 1.0,
+      "nvt_equilibration_ps": 2.0,
+      "npt_equilibration_ps": 2.0,
+      "production_ps": 5.0,
       "nvt_steps": 1000,
       "npt_steps": 1000,
       "production_steps": 2500,
@@ -63,9 +91,12 @@
       "replicate_seeds": [42]
     },
     "research_production": {
-      "description": "Production explicit-solvent MD run with equilibration and independent replicate seeds.",
+      "description": "Production explicit-solvent MD run with 100 ps NVT, 250 ps NPT equilibration, and 3 ns production across three independent replicate seeds.",
       "is_production_scientific_data": true,
       "box_padding_nm": 1.4,
+      "nvt_equilibration_ps": 100.0,
+      "npt_equilibration_ps": 250.0,
+      "production_ps": 3000.0,
       "nvt_steps": 50000,
       "npt_steps": 125000,
       "production_steps": 1500000,
